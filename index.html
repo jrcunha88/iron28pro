@@ -85,7 +85,13 @@ h3{font-size:18px;font-weight:600}
 .sess-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .ex{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .ex.done{border-color:#1f5134}
-.ex.cur{border-color:var(--red)}
+.ex.cur{border-color:var(--red);border-width:2px;background:#0d3238}
+.ex.cur.dB{background:#2b1f4d}
+.ex.cur .media,.ex.cur .aq{background:rgba(0,0,0,.25)}
+.dupla{display:inline-block;font-family:var(--f-display);font-weight:800;font-size:14px;letter-spacing:.04em;padding:1px 8px;border-radius:7px;margin-left:6px;vertical-align:2px;background:#2dd4bf;color:#04201d}
+.dupla.B{background:#b9a3ff;color:#1b1038}
+.agora{display:inline-block;font-size:12px;font-weight:700;color:#7ff0e0;margin-left:6px;vertical-align:2px}
+.ex.cur.dB .agora{color:#d4c6ff}
 .ex-h{display:flex;gap:12px;align-items:center;padding:14px;width:100%;text-align:left}
 .ex-h .nm{font-weight:700;font-size:17px;line-height:1.2}
 .ex-h .rx{font-size:14px;color:var(--steel);margin-top:2px}
@@ -479,7 +485,7 @@ const DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
 function relatorio(dias){
   const ini = dias ? Date.now()-dias*864e5 : 0, fim=Date.now();
   const ses = S.sessoes.filter(s=>s.status==="feito" && s.inicio>=ini).sort((a,b)=>a.inicio-b.inicio);
-  const durs = ses.filter(s=>s.fim).map(s=>s.fim-s.inicio);
+  const durs = ses.filter(s=>s.fim).map(s=>brutoMs(s));
   const tMed = durs.length ? durs.reduce((a,b)=>a+b,0)/durs.length : 0;
   const span = Math.max(7, (fim-Math.max(ini, ses[0]?.inicio||fim))/864e5);
   const porMusc={}, sob=[]; let series=0, volKg=0;
@@ -520,7 +526,7 @@ function sheetSessao(id){
   const gT=A.ex.slice().sort((x,y)=>y.total-x.total)[0];
   const over=A.ex.map(x=>({x,d:media(x.sets.map(z=>z.desc).filter(v=>v!=null))})).filter(o=>o.d!=null&&o.x.plan&&o.d>o.x.plan*1.25).sort((a,b)=>(b.d/b.x.plan)-(a.d/a.x.plan))[0];
   openSheet(`<div class="stack"><div class="row between"><h2>📊 Treino ${esc(s.treino)} · ${dsem} ${dataBR(s.inicio)}</h2><button class="pill" data-act="fechar">Fechar</button></div>
-    <div class="card stack" style="gap:4px"><div class="small num">🕐 ${horaBR(s.inicio)}–${s.fim?horaBR(s.fim):"agora"}</div>
+    <div class="card stack" style="gap:4px"><div class="small num">🕐 ${horaBR(s.inicio)}–${s.fim?horaBR(s.fim):"agora"}${aqGeralMs(s)>30000?` · 🚲 aquecimento geral <b>${durTxt(aqGeralMs(s))}</b> (fora do tempo de treino)`:""}</div>
       <div class="num"><b>${durTxt(A.bruto*1000)}</b> total ${A.pausas>30?`− <b style="color:#f59e0b">${durTxt(A.pausas*1000)}</b> pausas = <b style="color:var(--green)">${durTxt(A.liquido*1000)} de treino</b>`:""}</div>
       ${A.pz.length?`<div class="small muted">⏸ ${A.pz.map(p=>`${horaBR(p.ini)} ${esc(p.motivo)}${p.txt?" ("+esc(p.txt)+")":""} · ${mmss((p.fim-p.ini)/1000)}`).join("<br>⏸ ")}</div>`:""}
       ${gT?`<div class="small">🚦 Mais demorado: <b>${esc(EXS[gT.id].n)}</b> (${mmss(gT.total)})</div>`:""}
@@ -573,7 +579,7 @@ function sheetRelatorio(dias){
       <div class="card stat"><div class="lbl">Cardio</div><div class="v num">${R.card.length}x</div><div class="small muted">${R.card.reduce((a,c)=>a+c.min,0)} min</div></div>
       <div class="card stat"><div class="lbl">Sono</div><div class="v num">${sm?sm.toFixed(1)+" h":"—"}</div><div class="small muted">média</div></div>
     </div>
-    <div class="card stack" style="gap:6px"><h3>Dias treinados</h3>${R.ses.length?R.ses.map(s=>`<div class="li small num" role="button" data-act="sessao" data-id="${s.id}" style="cursor:pointer"><span style="width:96px">${DIAS_SEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)}</span><b class="grow">Treino ${s.treino}${s.semana?` <span class="pill">🗓️ ajustada</span>`:""}${s.checkin?`<div class="small muted" style="font-weight:400">${s.checkin.tipo==="extra"?(s.checkin.alertas.length?"⚠️ "+esc(s.checkin.alertas.join(", "))+" · ":""):`⏱${s.checkin.tempo}′ · `}😴${s.checkin.sono??"?"}h · ${{baixa:"😫",ok:"😐",alta:"💪"}[s.checkin.energia]||""}${s.checkin.ajustes.length?" · "+esc(s.checkin.ajustes.join(", ")):""}</div>`:""}</b><span class="muted">${s.fim?durTxt(s.fim-s.inicio):""}</span></div>`).join(""):`<p class="muted small" style="margin:0">Nenhum treino no período.</p>`}</div>
+    <div class="card stack" style="gap:6px"><h3>Dias treinados</h3>${R.ses.length?R.ses.map(s=>`<div class="li small num" role="button" data-act="sessao" data-id="${s.id}" style="cursor:pointer"><span style="width:96px">${DIAS_SEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)}</span><b class="grow">Treino ${s.treino}${s.semana?` <span class="pill">🗓️ ajustada</span>`:""}${s.checkin?`<div class="small muted" style="font-weight:400">${s.checkin.tipo==="extra"?(s.checkin.alertas.length?"⚠️ "+esc(s.checkin.alertas.join(", "))+" · ":""):`⏱${s.checkin.tempo}′ · `}😴${s.checkin.sono??"?"}h · ${{baixa:"😫",ok:"😐",alta:"💪"}[s.checkin.energia]||""}${s.checkin.ajustes.length?" · "+esc(s.checkin.ajustes.join(", ")):""}</div>`:""}</b><span class="muted">${s.fim?durTxt(brutoMs(s)):""}</span></div>`).join(""):`<p class="muted small" style="margin:0">Nenhum treino no período.</p>`}</div>
     <div class="card stack" style="gap:8px"><h3>Séries por músculo</h3>${Object.entries(R.porMusc).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="small"><div class="row between"><span>${esc(m)}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/maxM*100}%"></i></div></div>`).join("")||`<p class="muted small" style="margin:0">—</p>`}</div>
     <div class="card stack" style="gap:6px"><h3>Evolução de carga</h3>${evoL.length?evoL.map(e=>`<div class="li small num"><span class="grow ellip">${esc(EXS[e.id].n)}</span><span class="muted">${e.a.kg}×${e.a.reps}</span><b style="color:${e.up?"var(--green)":e.dn?"var(--red-hi)":"var(--fg)"}">→ ${e.b.kg}×${e.b.reps} ${e.up?"▲":e.dn?"▼":"="}</b></div>`).join(""):`<p class="muted small" style="margin:0">Aparece depois dos treinos.</p>`}</div>
     <div class="card stack" style="gap:6px"><h3>⏱ Tempo por exercício</h3>
@@ -927,7 +933,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "3.5";
+const APP_VERSAO = "3.6";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1092,7 +1098,7 @@ function previaTreino(){
   const lista=Object.keys(PROTOCOLO.treinos), t=lista.includes(S.prevT)?S.prevT:proximo(), T=PROTOCOLO.treinos[t], E=exOf(t);
   const ser=E.reduce((n,e)=>n+e.series,0), min=estMin({ex:E.map(tup)});
   const itens=E.map((e,i)=>{ const x=EXS[e.id], un=x.u==="seg"?" s":" reps", par=e.par&&E.filter(o=>o.par===e.par).length>1;
-    return `<button class="li" data-act="lib" data-ex="${e.id}"><div class="thumb" style="width:44px;height:52px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(e.id)}</div><div class="grow"><div class="ellip"><b>${i+1}º · ${esc(x.n)}</b></div><div class="small muted">${e.series} séries × ${e.min}–${e.max}${un} · ${esc(x.m)}${par?' · <span style="color:var(--green)">em dupla</span>':""}</div></div></button>`; }).join("");
+    return `<button class="li" data-act="lib" data-ex="${e.id}"><div class="thumb" style="width:44px;height:52px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(e.id)}</div><div class="grow"><div class="ellip"><b>${i+1}º · ${esc(x.n)}</b></div><div class="small muted">${e.series} séries × ${e.min}–${e.max}${un} · ${esc(x.m)}${par?` · <span class="dupla ${papelDupla(E,e)}" style="margin-left:0">DUPLA ${papelDupla(E,e)}</span>`:""}</div></div></button>`; }).join("");
   return `<div class="lbl" style="margin:14px 2px 0">👀 Ver o treino antes (não conta tempo)</div>
     <div class="seg">${lista.map(x=>`<button class="${x===t?"on":""}" data-act="prevT" data-t="${x}">${x}</button>`).join("")}</div>
     <div class="card stack" style="gap:6px"><div><b>Treino ${t} · ${esc(T.nome)}</b>${t==="E"?' <span class="muted small">(extra opcional)</span>':""}</div>
@@ -1112,13 +1118,16 @@ function vTreino(){
   return `
   <div class="sess-head">
     <div class="bar" style="margin:0 0 10px"><i style="width:${contaSeries(a)/exs.reduce((n,e)=>n+e.series,0)*100}%"></i></div>
-    <div class="row between"><div class="row"><div class="badge red">${a.treino}</div><div><h2 style="font-size:20px">${T.nome}</h2><div class="small muted num">${contaSeries(a)}/${exs.reduce((n,e)=>n+e.series,0)} séries · <button data-act="hIni" style="color:var(--fg);text-decoration:underline dotted">⏱ <span id="elap">${mmss(liquidoMs(a)/1000)}</span></button>${(a.pausas||[]).length?` <span class="small">(−${mmss(pausasMs(a)/1000)} pausas)</span>`:""}</div></div></div>
+    <div class="row between"><div class="row"><div class="badge red">${a.treino}</div><div><h2 style="font-size:20px">${T.nome}</h2><div class="small muted num">${contaSeries(a)}/${exs.reduce((n,e)=>n+e.series,0)} séries · <button data-act="hIni" style="color:var(--fg);text-decoration:underline dotted">⏱ <span id="elap">${a.treinoIni?mmss(liquidoMs(a)/1000):"aquecendo"}</span></button>${(a.pausas||[]).length?` <span class="small">(−${mmss(pausasMs(a)/1000)} pausas)</span>`:""}</div></div></div>
     <div class="row" style="gap:6px"><button class="btn btn-ghost" style="width:auto;min-height:44px;font-size:15px;padding:0 12px" data-act="${a.pausa?"pzFim":"pausa"}">${a.pausa?"▶":"⏸"}</button><button class="btn btn-ghost" style="width:auto;min-height:44px;font-size:15px;padding:0 12px" data-act="finalizar">Encerrar</button></div></div>
   </div>
   <div class="stack">
-    ${contaSeries(a)===0?`<div class="card stack" style="gap:8px"><div class="lbl">🔥 Aquecimento geral · 5 min</div><div class="tip">🚲 5 min de bike ou esteira leve + mobilidade (giros de quadril, ombros, agachamento sem peso)</div><div class="tip">🧘 Alongamento parado e demorado fica para <b>depois</b> do treino.</div><div class="tip">🏋️ Cada exercício mostra as séries de aquecimento com a carga já calculada. Elas <b>não contam</b> no histórico.</div></div>`:""}
+    ${!a.treinoIni&&contaSeries(a)===0?`<div class="card stack" style="gap:8px;border-color:#2dd4bf"><div class="row between"><div class="lbl">🔥 Aquecimento geral · 5 min</div><b class="num" style="color:#7ff0e0">🚲 <span id="aqg">${mmss((Date.now()-a.inicio)/1000)}</span></b></div>
+      <button class="btn" style="background:#2dd4bf;color:#04201d" data-act="treinoIni">▶ Terminei o aquecimento · começar a treinar</button>
+      <div class="small muted">O tempo do treino começa a contar aqui. Se esquecer, ele começa sozinho no 1º exercício.</div><div class="tip">🚲 5 min de bike ou esteira leve + mobilidade (giros de quadril, ombros, agachamento sem peso)</div><div class="tip">🧘 Alongamento parado e demorado fica para <b>depois</b> do treino.</div><div class="tip">🏋️ Cada exercício mostra as séries de aquecimento com a carga já calculada. Elas <b>não contam</b> no histórico.</div></div>`:""}
     ${ORDEM_TXT}
-    ${exs.map((e,i)=>cardEx(a,e,i,i===prim)).join("")}
+    ${(()=>{ const cur=new Set(prim>=0?[prim]:[]); if(prim>=0&&exs[prim].par) exs.forEach((x,j)=>{ if(x.par===exs[prim].par&&!exConcluido(a,x)) cur.add(j); });
+      return exs.map((e,i)=>cardEx(a,e,i,cur.has(i),papelDupla(exs,e))).join(""); })()}
     <button class="btn btn-ghost" data-act="finalizar">🏁 Encerrar o treino todo</button>
   </div>`;
 }
@@ -1175,7 +1184,9 @@ function sheetCrono(id,k){
 }
 function exConcluido(a,e){ const r=a.log[e.id]; return r && (r.pulou || r.sets.filter(x=>x.feito).length>=e.series); }
 function semCargaEx(lib){ return lib.u==="rep"||lib.u==="seg"; }
-function cardEx(a,e,i,cur){
+/* dupla: o 1º do par é A, o 2º é B */
+function papelDupla(lista,e){ if(!e.par) return null; const g=lista.filter(x=>x.par===e.par); return g.length>1?(g[0].id===e.id?"A":"B"):null; }
+function cardEx(a,e,i,cur,papel){
   const lib = EXS[e.id], r = a.log[e.id] || {sets:[]}, done = exConcluido(a,e);
   const aberto = S.abertos[a.id+e.id] ?? (cur || false);
   const prev = anterior(e.id, a.id);
@@ -1195,10 +1206,10 @@ function cardEx(a,e,i,cur){
     </tr>
     ${st.feito && e.sobrar!=="—"?`<tr><td colspan="5"><div class="sob"><span class="small muted" style="width:100%">Quantas reps ainda aguentaria? <i>(só a sensação, não muda o que você fez)</i></span>${[["3","😌 +3"],["2","💪 +2"],["1","🔥 +1"],["0","✋ 0"]].map(([v,l])=>`<button class="${st.sob===v?"on":""}" data-act="sob" data-ex="${e.id}" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div></td></tr>`:""}`;
   }
-  return `<section class="ex ${done?"done":""} ${cur&&!done?"cur":""}">
+  return `<section class="ex ${done?"done":""} ${cur&&!done?"cur":""} ${papel==="B"?"dB":""}">
     <button class="ex-h" data-act="toggle" data-id="${a.id+e.id}">
       <div class="badge ${done?"green":cur?"red":""}">${done?"✓":(i+1)+"º"}</div>
-      <div class="grow"><div class="nm">${esc(lib.n)}${r.pulou?' <span class="pill">pulado</span>':""}</div>
+      <div class="grow"><div class="nm">${esc(lib.n)}${papel?`<span class="dupla ${papel}">DUPLA ${papel}</span>`:""}${cur&&!done?'<span class="agora">● fazendo agora</span>':""}${r.pulou?' <span class="pill">pulado</span>':""}</div>
       <div class="rx num">${e.series} × ${e.min}–${e.max}${lib.lado?" cada lado":""} · ⏱ ${descDe(e)?mmss(descDe(e)):"sem pausa"}${lib.lk?` · <b style="color:var(--steel-hi)">carga: kg de cada lado</b>`:""}</div></div>
     </button>
     ${aberto?`<div class="ex-b">
@@ -1441,6 +1452,7 @@ function marcaSerie(id,k,ov){
   const e=exSess(a).find(x=>x.id===id), lib=EXS[id], r=logEx(a,id);
   const st=r.sets[k]||(r.sets[k]={});
   if(st.feito){ st.feito=false; save(); render(); return; }
+  comecaTreino(a);
   const card=ov?null:document.querySelector(`input[data-ex="${id}"][data-k="${k}"][data-f="reps"]`);
   const kgIn=ov?null:document.querySelector(`input[data-ex="${id}"][data-k="${k}"][data-f="kg"]`);
   const kg = kgIn ? parseFloat((kgIn.value||kgIn.placeholder).replace(",",".")) : 0;
@@ -1475,8 +1487,11 @@ function finalizar(){
      <button class="btn btn-ghost" data-act="fim" data-v="feito">Encerrar e contar como feito</button>
      <button class="btn btn-ghost" data-act="fim" data-v="parcial">Encerrar sem contar (repetir ${a.treino} depois)</button>`);
 }
-const pausasMs = (s, ate) => (s.pausas||[]).reduce((n,p)=>n+(p.fim-p.ini),0) + (s.pausa?((ate||Date.now())-s.pausa.ini):0);
-const brutoMs = s => (s.fim||Date.now())-s.inicio;
+const pausasMs = (s, ate) => (s.pausas||[]).filter(p=>!s.treinoIni||p.fim>s.treinoIni).reduce((n,p)=>n+(p.fim-Math.max(p.ini,s.treinoIni||0)),0) + (s.pausa?((ate||Date.now())-Math.max(s.pausa.ini,s.treinoIni||0)):0);
+/* tempo de treino conta a partir de "Começar a treinar" (ou do 1º exercício); antes disso é aquecimento geral */
+const brutoMs = s => (s.fim||Date.now())-(s.treinoIni||s.inicio);
+const aqGeralMs = s => s.treinoIni ? s.treinoIni-s.inicio : 0;
+const comecaTreino = a => { if(a && !a.treinoIni) a.treinoIni=Date.now(); };
 const liquidoMs = s => Math.max(0, brutoMs(s)-pausasMs(s, s.fim));
 function ultimaAcao(a){
   let t=a.inicio; for(const [id,r] of Object.entries(a.log)){ (r.sets||[]).forEach(z=>{ if(z.t) t=Math.max(t,z.t); if(z.ti) t=Math.max(t,z.ti); }); if(r.ini) t=Math.max(t,r.ini); }
@@ -1556,14 +1571,14 @@ function renderTimer(){
   if(over && t.bipAte && Date.now()<t.bipAte && (!t.ultBip || Date.now()-t.ultBip>1800)){ t.ultBip=Date.now(); bip(); }
 }
 function checaParado(a){
-  if(a.pausa || a.perguntaParado) return;
+  if(a.pausa || a.perguntaParado || !a.treinoIni) return;
   const ult=ultimaAcao(a), maxD=Math.max(120,...exSess(a).map(e=>descDe(e)||0)), lim=Math.max(6*60e3, (2*maxD+180)*1000);
   if(Date.now()-ult>lim && a.naoPerg!==ult){ a.perguntaParado={desde:ult}; save(); renderTimer(); }
 }
 let actx=null;
 function destravaSom(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const o=actx.createOscillator(),g=actx.createGain(); g.gain.value=0.0001; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.02); }catch(e){} }
 function bip(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const t0=actx.currentTime; [0,0.22,0.44,0.66].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=i%2?1320:990;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.9,t0+d+0.01);g.gain.setValueAtTime(0.9,t0+d+0.16);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.19);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+0.2);}); }catch(e){} }
-setInterval(()=>{ if(S.timer) renderTimer(); const el=$("#elap"), a=ativa(); if(el&&a) el.textContent=mmss(liquidoMs(a)/1000); if(a && !S.timer) checaParado(a); },500);
+setInterval(()=>{ if(S.timer) renderTimer(); const el=$("#elap"), a=ativa(); if(el&&a) el.textContent=a.treinoIni?mmss(liquidoMs(a)/1000):"aquecendo"; const ag=$("#aqg"); if(ag&&a) ag.textContent=mmss((Date.now()-a.inicio)/1000); if(a && !S.timer) checaParado(a); },500);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ renderTimer(); if(ativa()) pedirWake(); } });
 
 /* ===== Animações próprias (SVG): certo × errado ===== */
@@ -1985,7 +2000,7 @@ document.addEventListener("click",ev=>{
     case "crono": destravaSom(); sheetCrono(d.ex,+d.k); break;
     case "crSair": clearInterval(window._crI); window._cr=null; closeSheet(); break;
     case "crPara": { const c=window._cr; clearInterval(window._crI); window._cr=null; closeSheet(); if(!c||!c.ini) break; const sec=Math.round((Date.now()-c.ini)/1000); if(sec<1) break; marcaSerie(c.id,c.k,{reps:sec,ti:c.ini}); toast(sec+" s salvos"); break; }
-    case "aqOk": { a.aq=a.aq||{}; const l=a.aq[d.ex]=a.aq[d.ex]||[]; const k=+d.k; l[k]=l[k]?false:Date.now();
+    case "aqOk": { comecaTreino(a); a.aq=a.aq||{}; const l=a.aq[d.ex]=a.aq[d.ex]||[]; const k=+d.k; l[k]=l[k]?false:Date.now();
       if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||k>=P.L.length-1; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1 (vale)":"Agora: Aquecimento "+(k+2)}); }
       save(); render(); break; }
     case "sob": logEx(a,d.ex).sets[+d.k].sob=d.v; save(); render(); break;
@@ -2017,7 +2032,8 @@ document.addEventListener("click",ev=>{
     case "pzFim": if(a.pausa){ (a.pausas=a.pausas||[]).push({...a.pausa,fim:Date.now()}); a.pausa=null; save(); render(); renderTimer(); toast("Pausa de "+mmss(((a.pausas.at(-1).fim-a.pausas.at(-1).ini))/1000)+" descontada"); } break;
     case "paradoSim": { const pp=a.perguntaParado, ini=pp.desde+150e3; a.perguntaParado=null; if(Date.now()>ini){ (a.pausas=a.pausas||[]).push({ini,fim:Date.now(),motivo:"Esqueceu de pausar",txt:""}); } a.naoPerg=pp.desde; save(); render(); renderTimer(); toast("Tempo parado descontado"); break; }
     case "paradoNao": a.naoPerg=a.perguntaParado.desde; a.perguntaParado=null; save(); renderTimer(); break;
-    case "exIni": { const r=logEx(a,d.ex); r.ini=Date.now(); a.serieIni=Date.now(); S.timer=null; save(); render(); renderTimer(); toast("Exercício começou ⏱"); break; }
+    case "treinoIni": comecaTreino(a); save(); render(); toast("Treino começou ⏱"); break;
+    case "exIni": { comecaTreino(a); const r=logEx(a,d.ex); r.ini=Date.now(); a.serieIni=Date.now(); S.timer=null; save(); render(); renderTimer(); toast("Exercício começou ⏱"); break; }
     case "medida": {
       const p=parseFloat(($("#inPeso").value||"").replace(",",".")), c=parseFloat(($("#inCint").value||"").replace(",","."));
       if(isNaN(p)&&isNaN(c)) return toast("Coloque o peso ou a cintura");
