@@ -222,7 +222,7 @@ const PROTO_BASE = {
       ["agachamento_guiado",3,6,10,150,"1–2"],["leg_press",3,10,15,120,"1–2"],["extensora",3,12,15,90,"0–1"],
       ["flexora",3,10,15,90,"0–1"],["adutora",2,12,15,75,"1"],["panturrilha_lp",3,10,15,75,"0–1"],["abd_reverso",2,10,15,60,"1"]]},
     C:{nome:"Superior 2",foco:"Costas e ombros",min:60,ex:[
-      ["remada_unilateral",3,8,12,90,"1–2"],["supino_halter",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],
+      ["remada_unilateral",3,8,12,90,"1–2"],["supino_guiado",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],
       ["crucifixo_cabo",2,12,15,75,"0–1"],["voador_inverso",3,12,20,0,"0–1","C5"],["lateral_halter",3,12,20,75,"0–1","C5"],
       ["martelo_corda",2,10,15,0,"0–1","C6"],["triceps_cabeca",2,10,15,75,"0–1","C6"]]},
     D:{nome:"Inferior 2",foco:"Posterior e glúteos",min:60,ex:[
@@ -300,7 +300,7 @@ const FULL3 = {versao:"3 dias",sequencia:["A","B","C"],primeiro:"A",treinos:{
 /* Alternativas: mesmo músculo, aparelhos da academia */
 const ALT = {
   supino_guiado:["supino_halter","supino_incl_guiado","crucifixo_cabo"], supino_incl_guiado:["supino_guiado","supino_halter","crucifixo_cabo"],
-  supino_halter:["supino_guiado","supino_incl_guiado","crucifixo_voador"], crucifixo_cabo:["crucifixo_voador","supino_halter"], crucifixo_voador:["crucifixo_cabo","supino_halter"],
+  supino_halter:["supino_guiado","supino_incl_guiado","crucifixo_voador"], crucifixo_cabo:["crucifixo_voador","supino_guiado","supino_halter"], crucifixo_voador:["crucifixo_cabo","supino_guiado","supino_halter"],
   puxada_aberta:["puxada_triangulo","remada_baixa","remada_unilateral"], puxada_triangulo:["puxada_aberta","remada_baixa","remada_unilateral"],
   remada_baixa:["remada_unilateral","puxada_triangulo","puxada_aberta"], remada_unilateral:["remada_baixa","puxada_triangulo","puxada_aberta"],
   lateral_cabo:["lateral_halter","face_pull"], lateral_halter:["lateral_cabo","face_pull"], voador_inverso:["face_pull","lateral_cabo"], face_pull:["voador_inverso","remada_baixa"],
@@ -906,17 +906,45 @@ function trocar(base,novo,mot){
   if(a && a.log[velho] && !a.log[velho].sets.some(x=>x.feito)) delete a.log[velho];
   if(a && a.ex) a.ex.forEach(e=>{ if(e.base===base) e.id=novo; });
   save(); closeSheet(); render(); toast("Trocado: "+EXS[novo].n);
+  if(a && ehEmpurrarPeito(velho) && ehCrucifixo(novo)) sugerirEmpurrar(a,base,velho);
+}
+/* trocou um supino (empurrar) por crucifixo: sugere trocar o crucifixo seguinte por um supino, só nesta sessão */
+const ehEmpurrarPeito = id => /^supino/.test(id);
+const ehCrucifixo = id => /^crucifixo/.test(id);
+function sugerirEmpurrar(a,base,velho){
+  const lista=exSess(a); if(lista.some(e=>ehEmpurrarPeito(e.id))) return;
+  const alvo=lista.find(e=>ehCrucifixo(e.id) && e.base!==base && !(a.log[e.id]?.sets||[]).some(x=>x.feito));
+  if(!alvo) return;
+  const ids=new Set([...lista.map(e=>e.id),velho]), sup=["supino_guiado","supino_incl_guiado","supino_halter"].find(x=>!ids.has(x)&&EXS[x]); if(!sup) return;
+  confirmar("Treino ficou sem empurrar",`Hoje você trocou o supino por um crucifixo, então o peito está fazendo só crucifixo. Os dois trabalham o peito, mas o supino também puxa mais carga e usa tríceps e ombro da frente. Quer fazer <b>${esc(EXS[sup].n)}</b> no lugar de <b>${esc(EXS[alvo.id].n)}</b>? Vale só para hoje.`,
+    `<button class="btn" data-act="trocaHoje" data-base="${alvo.base}" data-v="${sup}">Sim, trocar só hoje</button>`);
+}
+function trocarHoje(base,novo){
+  const a=ativa(); if(!a) return closeSheet();
+  a.ex=exSess(a).map(e=>({...e})); const e=a.ex.find(x=>x.base===base); if(!e) return closeSheet();
+  if(a.log[e.id] && !a.log[e.id].sets.some(x=>x.feito)) delete a.log[e.id];
+  e.id=novo; save(); closeSheet(); render(); toast("Só hoje: "+EXS[novo].n);
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "3.4";
+const APP_VERSAO = "3.5";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
 let _tinhaDados=false;
 try{ const raw = localStorage.getItem(KEY); if(raw){ S = Object.assign(blank(), JSON.parse(raw)); _tinhaDados=true; } }catch(e){}
 function aposCarregar(){ S.trocas=S.trocas||{}; S.cardio=S.cardio||[]; if(_tinhaDados && S.planoOriginal===undefined){ S.planoOriginal=S.plano??null; S._planoAplicado=true; } if(S.perfil===undefined && _tinhaDados) S.perfil={...PERFIL_PADRAO};
-  try{ const h=location.hash; if(h.startsWith("#perfil=")){ const p=JSON.parse(decodeURIComponent(escape(atob(h.slice(8))))); S.perfil={...PERFIL_PADRAO,...(S.perfil||{}),...p}; S.trocas=S.trocas||{}; history.replaceState(null,"",location.pathname+location.search); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} } }catch(e){} PROTOCOLO=S.plano||PROTO_BASE; if(!PROTOCOLO.sequencia.includes(S.primeiro)) S.primeiro=PROTOCOLO.primeiro; if(semAtiva()) PROTOCOLO=S.semana.plano; }
+  try{ const h=location.hash; if(h.startsWith("#perfil=")){ const p=JSON.parse(decodeURIComponent(escape(atob(h.slice(8))))); S.perfil={...PERFIL_PADRAO,...(S.perfil||{}),...p}; S.trocas=S.trocas||{}; history.replaceState(null,"",location.pathname+location.search); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} } }catch(e){} PROTOCOLO=S.plano||PROTO_BASE; if(!PROTOCOLO.sequencia.includes(S.primeiro)) S.primeiro=PROTOCOLO.primeiro; if(semAtiva()) PROTOCOLO=S.semana.plano;
+  migrarSupinoC(); }
+/* v3.5: o treino C trocou o supino com halteres pelo supino na barra guiada */
+function migrarSupinoC(){
+  if(S.plano || S._migSupC) return; S._migSupC=1;
+  const a=ativa();
+  if(a && a.treino==="C" && !a.ex){ const tr=S.trocas||{}; a.ex=PROTO_BASE.treinos.C.ex.map(x=>{ const b=x[0]==="supino_guiado"?"supino_halter":x[0]; return {id:tr[b]||b,base:b,series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null}; }); }
+  if(a && a.treino==="C" && /^crucifixo/.test((S.trocas||{}).supino_halter||"")) setTimeout(()=>{ if(ativa()===a) sugerirEmpurrar(a,"supino_halter","supino_halter"); },1500);
+  if(S.trocas&&S.trocas.supino_halter){ delete S.trocas.supino_halter; if(S.trocaMotivo) delete S.trocaMotivo.supino_halter; }
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+}
 aposCarregar();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 let view = "inicio";
@@ -1729,11 +1757,13 @@ const SIDE_DEF = {
     fr:(J,h)=>h.cab(J.W,[180,190])
   },
   remada_uni:{
-    a:{H:[60,132],tr:92,A:[58,226],kb:-1,W:[126,206],eb:-1},
-    b:{W:[104,148]},
-    ba:{cv:5}, bb:{tr:114,cv:9},
-    hl:["ua"], gl:["B"], bm:["tr"], bg:["B"], ln:true,
-    eq:(J,h)=>h.rect(70,170,110,9,"#2f3036")+h.rect(80,179,6,57)+h.rect(165,179,6,57)+h.L(J.S,[J.S[0]+18,170],"#7c7f86",9),
+    a:{H:[66,128],S:[136,102],A:[42,226],kb:-1,eo:[1,38],wo:[2,72]},   // joelho e mão de apoio no banco; braço livre ao lado do banco
+    b:{eo:[-32,-14],wo:[-28,20]},                                       // cotovelo sobe rente ao corpo, halter vai ao quadril
+    ba:{cv:6}, bb:{S:[130,86],cv:11,eo:[-26,-24],wo:[-14,8]},           // gira o tronco, arredonda e puxa com o braço aberto
+    hl:["ua"], gl:["B"], bm:["tr","ua"], bg:["B","E"], ln:true,
+    eq:(J,h)=>h.rect(58,170,116,9,"#26272b")+h.rect(66,179,6,57,"#202024")+h.rect(160,179,6,57,"#202024")
+      +h.L(J.H,[74,166],"#6b6e75",13)+h.L([74,166],[120,168],"#6b6e75",11)          // perna de apoio: joelho e canela no banco
+      +h.L(J.S,[142,168],"#6b6e75",10),                                               // mão de apoio no banco
     fr:(J,h)=>h.db(J.W)
   },
   triceps_polia:{
@@ -2043,6 +2073,7 @@ document.addEventListener("click",ev=>{
     case "relCopy": try{ navigator.clipboard.writeText(window._relTxt).then(()=>toast("Relatório copiado")); }catch(e){ toast("Não deu para copiar"); } break;
     case "trocaMot": sheetAlternativas(d.base,d.t,d.v); break;
     case "trocaSel": trocar(d.base,d.v,d.mot); break;
+    case "trocaHoje": trocarHoje(d.base,d.v); break;
     case "zerarSim": S=blank(); PROTOCOLO=PROTO_BASE; save(); closeSheet(); toast("Dados apagados"); go("inicio"); break;
   }
 });
