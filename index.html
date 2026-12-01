@@ -216,7 +216,7 @@ body.flash::after{content:"";position:fixed;inset:0;background:var(--green);opac
    ============================================================ */
 const ORDEM_TXT = `<div class="tip">🔢 <b>Siga esta ordem.</b> Primeiro os exercícios grandes (mais energia), depois os isolados e o abdômen no fim. Aparelho ocupado? Pule e volte depois.</div>`;
 const PROTO_BASE = {
-  versao: "v1.2",
+  versao: "v1.3",
   sequencia: ["A","B","C","D"],
   extra: "E",
   primeiro: "B",
@@ -232,7 +232,7 @@ const PROTO_BASE = {
       ["crucifixo_cabo",2,12,15,75,"0–1"],["voador_inverso",3,12,20,0,"0–1","C5"],["lateral_halter",3,12,20,75,"0–1","C5"],
       ["martelo_corda",2,10,15,0,"0–1","C6"],["triceps_cabeca",2,10,15,75,"0–1","C6"]]},
     D:{nome:"Inferior 2",foco:"Posterior e glúteos",min:60,ex:[
-      ["stiff",3,6,10,150,"1–2"],["elevacao_pelvica",3,8,12,120,"1–2"],["leg_press_alto",3,10,12,120,"1–2"],["flexora",3,10,15,90,"0–1"],
+      ["stiff",3,6,10,150,"1–2"],["afundo",3,10,12,120,"1–2"],["leg_press_alto",3,10,12,120,"1–2"],["flexora",3,10,15,90,"0–1"],
       ["extensora",2,12,15,90,"0–1"],["abdutora",2,15,20,60,"1"],["panturrilha_lp",3,10,15,75,"0–1"],["prancha",2,30,45,60,"—"]]},
     E:{nome:"Extra opcional",foco:"Ombros, braços e trapézio",min:35,ex:[
       ["lateral_cabo",3,12,20,0,"0–1"],["face_pull",2,12,15,75,"0–1"],["encolhimento",2,10,15,90,"1"],
@@ -268,7 +268,8 @@ const EXS = {
   lateral_halter:{anim:"lateral_halter",okTag:"Até o ombro · ombro lateral",badTag:"Sobe demais · encolhe e balança",n:"Elevação lateral com halteres",m:"Ombro lateral",e:"Halteres (montados ou de plástico)",u:"kg/halter",inc:2,ok:["Cotovelos levemente dobrados","Suba só até a linha do ombro","Sem impulso"],bad:["Braço travado e esticado","Subir acima do ombro","Encolher o ombro e balançar o corpo"]},
   martelo_corda:{anim:"rosca_polia",okTag:"Cotovelo parado · bíceps",badTag:"Balança o tronco",n:"Rosca martelo na corda (polia baixa)",m:"Bíceps",e:"Polia baixa + corda",u:"kg",inc:5,maq:true,ok:["Palmas viradas uma para a outra","Cotovelos parados"],bad:["Balançar o tronco"]},
   triceps_cabeca:{anim:"triceps_cabeca",okTag:"Cotovelo parado · estica tudo",badTag:"Arqueia a lombar",n:"Tríceps acima da cabeça na corda",m:"Tríceps",e:"Polia + corda",u:"kg",inc:5,maq:true,ok:["Cotovelos apontando para frente","Estique totalmente"],bad:["Abrir os cotovelos","Arquear a lombar"]},
-  stiff:{anim:"stiff",okTag:"Quadril para trás · coluna reta",badTag:"Coluna curva · barra longe",n:"Stiff com barra longa",m:"Posterior e glúteos",e:"Barra longa",u:"kg",inc:2,lk:true,ok:["Quadril para trás, joelhos levemente dobrados","Barra próxima das pernas","Coluna neutra"],bad:["Arredondar a coluna","Barra longe do corpo","Descer além da sua amplitude"]},
+  stiff:{anim:"stiff",okTag:"Quadril para trás · coluna reta",badTag:"Coluna curva · barra longe",n:"Stiff com barra reta comprida",m:"Posterior e glúteos",e:"Barra reta comprida (não a de rosca)",u:"kg",inc:2,lk:true,ok:["Quadril para trás, joelhos levemente dobrados","Barra próxima das pernas","Coluna neutra"],bad:["Arredondar a coluna","Barra longe do corpo","Descer além da sua amplitude"]},
+  afundo:{anim:"afundo",okTag:"Desce reto · joelho sobre o pé",badTag:"Joga o corpo à frente · calcanhar sobe",n:"Afundo estático com halteres montados",m:"Frente da coxa e glúteos",e:"Halteres montados",u:"kg/halter",inc:2,lado:true,ok:["Dê um passo à frente uma vez e deixe os pés parados","Só desce e sobe: o joelho de trás vai quase até o chão","Tronco reto, joelho da frente em cima do pé, peso no calcanhar da frente","Faça todas as repetições de uma perna e depois troque"],bad:["Jogar o corpo e o joelho da frente para frente","Tirar o calcanhar da frente do chão","Apoiar o calcanhar de trás no chão (fique na ponta do pé de trás)","Pés na mesma linha, como numa corda bamba (afaste na largura do quadril)","Descer pouco: o joelho de trás deve chegar quase ao chão"]},
   elevacao_pelvica:{anim:"hip_thrust",okTag:"Quadril alinhado · glúteo",badTag:"Arqueia a lombar",n:"Elevação pélvica com barra",m:"Glúteos",e:"Barra + banco",u:"kg",inc:2,lk:true,ok:["Costas apoiadas no banco","Suba até o quadril alinhar","Segure 1 s em cima"],bad:["Arquear a lombar em cima","Empurrar com a ponta dos pés"]},
   prancha:{anim:"prancha",okTag:"Corpo em linha reta · abdômen",badTag:"Quadril cai ou sobe demais",n:"Prancha no chão",m:"Abdômen",e:"Chão",u:"seg",inc:0,ok:["Corpo em linha reta","Abdômen e glúteos firmes"],bad:["Quadril caindo","Quadril muito alto"]},
   face_pull:{anim:"face_pull",okTag:"Cotovelos altos · ombro de trás",badTag:"Joga o corpo · puxa baixo",n:"Puxada na corda ao rosto (polia alta)",m:"Ombro de trás",e:"Polia alta + corda",u:"kg",inc:5,maq:true,ok:["Puxe a corda em direção à testa","Cotovelos altos, na linha dos ombros"],bad:["Jogar o corpo para trás","Puxar baixo com o cotovelo colado (vira remada)"]},
@@ -281,13 +282,16 @@ const EXS = {
 /* Vídeo real de referência: página exata do exercício no MuscleWiki (só link, nada é copiado) */
 /* Shorts do canal DeltaBolic (só link, conferidos em 25/11/2026): certo em verde, errado em vermelho */
 const YT = {"supino_guiado": "gQ3afio08V8", "supino_incl_guiado": "VXaBbUYMfIs", "supino_halter": "MjHjq6TC1n0", "puxada_aberta": "1riA95IP8KE", "remada_baixa": "bCd7Xil89F8", "remada_unilateral": "66U5H3ODdQk", "lateral_cabo": "9ilIKuy6B0g", "lateral_halter": "DuAaDnVhtZU", "triceps_v": "eDa0VYlbDeQ", "triceps_corda": "d9l2AYTGIEs", "triceps_cabeca": "fmgmPDacgKM", "triceps_testa": "-qtz5ysUzMM", "rosca_w": "j5amzQZy9Zk", "agachamento_guiado": "iKCJCydYYrE", "leg_press": "BIZhK4kulnk", "leg_press_alto": "9xyPEpw6Vbs", "extensora": "b9i5mXA_qsk", "flexora": "_lgE0gPvbik", "stiff": "uTA4GWNwUEo", "elevacao_pelvica": "CvuVYMFd11g", "prancha": "y3sxQUJ3Qsk", "face_pull": "IeOqdw9WI90", "encolhimento": "G_m6EGNpxBU", "crucifixo_voador": "Dy4Bl-ituTo", "voador_inverso": "ZzeiSNGJOeE", "crucifixo_cabo": "X-4cCjBEI5c", "puxada_triangulo": "7yBz50yO6LY", "martelo_corda": "xLFvUkQ-ALE", "adutora": "fwpMYCWdUNY", "abdutora": "tu4o4quPv2k", "panturrilha_lp": "qAQexys5Bv4", "abd_reverso": "eX9vjAsdWvY", "rosca_polia": "aqS117yvj3o"};
+/* Sem Short conferido: o botão abre a busca do YouTube com estes termos */
+const YTQ = {};
+YT.afundo = "mJilHWIBWO8";   // DeltaBolic "The PERFECT Dumbbell Static Lunge" (conferido em 01/12/2026)
 /* 2ª opção de vídeo: versão na barra guiada vertical (Smith 90°) ou alternativa. Conferidos em 25/11/2026. */
 const YT2 = {
   agachamento_guiado:{u:"https://www.youtube.com/shorts/jPrzu4kp47o",l:"Smith 90°: passo a passo"},
   supino_guiado:{u:"https://www.youtube.com/shorts/XFYMLdlaq04",l:"Smith 90°: guia do supino"},
   supino_incl_guiado:{u:"https://musclewiki.com/exercise/smith-machine-incline-bench-press",l:"Smith 90°: inclinado"},
+  afundo:{u:"https://www.youtube.com/shorts/f7Aw2yiqmVs",l:"Erros do afundo (DeltaBolic)"},
   stiff:{u:"https://musclewiki.com/exercise/smith-machine-romanian-deadlift",l:"Smith 90°: stiff na barra guiada"},
-  elevacao_pelvica:{u:"https://musclewiki.com/exercise/smith-machine-hip-thrust",l:"Smith 90°: elevação pélvica"},
   panturrilha_lp:{u:"https://musclewiki.com/exercise/smith-machine-calf-raise",l:"Smith 90°: panturrilha em pé"},
   encolhimento:{u:"https://www.youtube.com/shorts/VkZQsM7ZfsI",l:"Com halteres"}
 };
@@ -315,18 +319,18 @@ const ALT = {
   triceps_cabeca:["triceps_corda","triceps_v","triceps_testa"], triceps_testa:["triceps_cabeca","triceps_corda","triceps_v"],
   rosca_w:["rosca_polia","martelo_corda"], rosca_polia:["rosca_w","martelo_corda"], martelo_corda:["rosca_polia","rosca_w"],
   agachamento_guiado:["leg_press","extensora","leg_press_alto"], leg_press:["agachamento_guiado","extensora","leg_press_alto"],
-  leg_press_alto:["leg_press","elevacao_pelvica","agachamento_guiado"], extensora:["leg_press","agachamento_guiado"],
-  flexora:["stiff","elevacao_pelvica"], stiff:["flexora","elevacao_pelvica","leg_press_alto"], elevacao_pelvica:["abdutora","leg_press_alto","stiff"],
-  adutora:["abdutora","leg_press"], abdutora:["elevacao_pelvica","adutora"], panturrilha_lp:[],
+  leg_press_alto:["leg_press","afundo","agachamento_guiado"], extensora:["leg_press","agachamento_guiado"],
+  flexora:["stiff","leg_press_alto","leg_press"], stiff:["flexora","leg_press_alto","leg_press"], afundo:["leg_press","agachamento_guiado","extensora"], elevacao_pelvica:["abdutora","leg_press_alto","stiff"],
+  adutora:["abdutora","leg_press"], abdutora:["adutora"], panturrilha_lp:[],
   abd_reverso:["prancha"], prancha:["abd_reverso"]
 };
 /* exercícios que saem por idade ou limitação (troca pelo 1º da lista ALT que não esteja no treino) */
 const TIRA = {
-  idoso:["agachamento_guiado","stiff","remada_unilateral","supino_halter","triceps_testa","elevacao_pelvica","abd_reverso"],
-  joelho:["agachamento_guiado"], lombar:["stiff","agachamento_guiado","remada_unilateral","elevacao_pelvica","abd_reverso"],
+  idoso:["agachamento_guiado","afundo","stiff","remada_unilateral","supino_halter","triceps_testa","elevacao_pelvica","abd_reverso"],
+  joelho:["agachamento_guiado","afundo"], lombar:["stiff","agachamento_guiado","remada_unilateral","elevacao_pelvica","abd_reverso"],
   ombro:["supino_halter","triceps_testa","triceps_cabeca","lateral_cabo"], pressao:[]
 };
-const PREF_IDOSO = {stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["supino_guiado","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
+const PREF_IDOSO = {afundo:["leg_press","extensora"],stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["supino_guiado","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
 function gerarPlano(p){
   const idoso=(+p.idade||0)>=60, ini=p.nivel==="ini", lim=p.lim||[], dias=+p.dias||4;
   if(dias===4 && !ini && !idoso && !lim.length && p.objetivo!=="saude") return null;   // = protocolo IRON 28 v1.2 aprovado
@@ -933,7 +937,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "3.6";
+const APP_VERSAO = "3.7";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -941,7 +945,7 @@ let _tinhaDados=false;
 try{ const raw = localStorage.getItem(KEY); if(raw){ S = Object.assign(blank(), JSON.parse(raw)); _tinhaDados=true; } }catch(e){}
 function aposCarregar(){ S.trocas=S.trocas||{}; S.cardio=S.cardio||[]; if(_tinhaDados && S.planoOriginal===undefined){ S.planoOriginal=S.plano??null; S._planoAplicado=true; } if(S.perfil===undefined && _tinhaDados) S.perfil={...PERFIL_PADRAO};
   try{ const h=location.hash; if(h.startsWith("#perfil=")){ const p=JSON.parse(decodeURIComponent(escape(atob(h.slice(8))))); S.perfil={...PERFIL_PADRAO,...(S.perfil||{}),...p}; S.trocas=S.trocas||{}; history.replaceState(null,"",location.pathname+location.search); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} } }catch(e){} PROTOCOLO=S.plano||PROTO_BASE; if(!PROTOCOLO.sequencia.includes(S.primeiro)) S.primeiro=PROTOCOLO.primeiro; if(semAtiva()) PROTOCOLO=S.semana.plano;
-  migrarSupinoC(); }
+  migrarSupinoC(); migrarAfundoD(); }
 /* v3.5: o treino C trocou o supino com halteres pelo supino na barra guiada */
 function migrarSupinoC(){
   if(S.plano || S._migSupC) return; S._migSupC=1;
@@ -949,6 +953,16 @@ function migrarSupinoC(){
   if(a && a.treino==="C" && !a.ex){ const tr=S.trocas||{}; a.ex=PROTO_BASE.treinos.C.ex.map(x=>{ const b=x[0]==="supino_guiado"?"supino_halter":x[0]; return {id:tr[b]||b,base:b,series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null}; }); }
   if(a && a.treino==="C" && /^crucifixo/.test((S.trocas||{}).supino_halter||"")) setTimeout(()=>{ if(ativa()===a) sugerirEmpurrar(a,"supino_halter","supino_halter"); },1500);
   if(S.trocas&&S.trocas.supino_halter){ delete S.trocas.supino_halter; if(S.trocaMotivo) delete S.trocaMotivo.supino_halter; }
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+}
+/* v3.7: o treino D trocou a elevação pélvica pelo afundo estático com halteres */
+function migrarAfundoD(){
+  if(S._migAfD) return; S._migAfD=1;
+  const a=ativa();   // treino D em andamento: congela a lista antiga até terminar
+  if(a && a.treino==="D" && !a.ex && PROTOCOLO.treinos.D){ const tr=S.trocas||{}; a.ex=PROTOCOLO.treinos.D.ex.map(x=>{ const b=x[0]==="afundo"?"elevacao_pelvica":x[0]; return {id:tr[b]||b,base:b,series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null}; }); }
+  const troca=pl=>{ const d=pl&&pl.treinos&&pl.treinos.D; if(d) d.ex.forEach(x=>{ if(x[0]==="elevacao_pelvica"){ x[0]="afundo"; x[2]=10; x[3]=12; x[4]=120; } }); };
+  troca(S.plano); troca(S.planoOriginal); troca(S.planoAnterior&&S.planoAnterior.plano); troca(S.semana&&S.semana.plano);
+  if(S.trocas){ delete S.trocas.elevacao_pelvica; Object.keys(S.trocas).forEach(k=>{ if(S.trocas[k]==="elevacao_pelvica") delete S.trocas[k]; }); }
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 }
 aposCarregar();
@@ -1232,9 +1246,12 @@ const GRUPO_IC = {Peito:"🏋️",Costas:"🔙",Ombros:"🎯",Braços:"💪",Per
 const semAc = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const grupoDe = id => GRUPO_M[EXS[id].m] || "Outros";
 function itemLib(id,tag,num){ const x=EXS[id]; return `<button class="li" data-act="lib" data-ex="${id}"><div class="thumb" style="width:48px;height:56px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(id)}</div><div class="grow"><div class="ellip"><b>${num?num+"º · ":""}${esc(x.n)}</b></div><div class="small muted">${esc(x.m)} · ${esc(x.e)}</div>${tag?`<div class="small" style="color:var(--green)">${esc(tag)}</div>`:""}</div></button>`; }
+/* exercícios que só aparecem na Biblioteca se estiverem no plano atual (ex.: elevação pélvica saiu do treino D na v3.7) */
+const SO_NO_PLANO = ["elevacao_pelvica"];
+const libIds = () => { const no=new Set(Object.values(PROTOCOLO.treinos||{}).flatMap(t=>t.ex.map(x=>x[0]))); return Object.keys(EXS).filter(id=>!SO_NO_PLANO.includes(id)||no.has(id)); };
 function listaLib(){
   const f=S.libFil||"Todos", ord=S.libOrd||"treino", q=semAc(window._libQ||"").trim();
-  let ids=Object.keys(EXS).filter(id=>(f==="Todos"||grupoDe(id)===f) && (!q || semAc(EXS[id].n+" "+EXS[id].m+" "+EXS[id].e).includes(q)));
+  let ids=libIds().filter(id=>(f==="Todos"||grupoDe(id)===f) && (!q || semAc(EXS[id].n+" "+EXS[id].m+" "+EXS[id].e).includes(q)));
   if(!ids.length) return `<p class="muted" style="text-align:center">Nada encontrado.</p>`;
   const sec=(t,l)=>l.length?`<div class="lbl" style="margin:6px 2px 0">${t} <span class="muted">· ${l.length}</span></div><div class="card list">${l.map(id=>itemLib(id)).join("")}</div>`:"";
   const az=l=>[...l].sort((a,b)=>EXS[a].n.localeCompare(EXS[b].n,"pt-BR"));
@@ -1253,7 +1270,7 @@ function listaLib(){
 }
 function vBiblioteca(){
   const f=S.libFil||"Todos", ord=S.libOrd||"treino";
-  return `<div class="top"><div class="brand">Biblioteca</div><span class="pill">${Object.keys(EXS).length} exercícios</span></div>
+  return `<div class="top"><div class="brand">Biblioteca</div><span class="pill">${libIds().length} exercícios</span></div>
   <div class="stack">
     <input id="libQ" type="search" placeholder="🔍 Buscar exercício (ex.: supino, abdômen)" value="${esc(window._libQ||"")}" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid var(--line);background:#0c0c0d;padding:0 14px;font-size:17px;color:var(--fg);width:100%">
     <div class="filter" style="flex-wrap:wrap">${["Todos",...GRUPOS].map(g=>`<button class="${g===f?"on":""}" data-act="fil" data-v="${g}">${g==="Todos"?"Todos":GRUPO_IC[g]+" "+g}</button>`).join("")}</div>
@@ -1271,7 +1288,7 @@ function sheetLib(id){
     <div class="lbl">🎥 Vídeo real</div>
     <figure class="real"><div class="slot wide" id="slot-real"><label class="addbig"><input type="file" accept="video/*,image/*" data-midia="${id}:real" hidden><span style="font-size:30px">📹</span><b>Adicionar vídeo</b><span class="small muted">da galeria do iPhone · fica só neste aparelho</span></label></div></figure>
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      <a class="btn btn-red" style="flex:1 1 100%;font-size:18px" href="${YT[id]?"https://www.youtube.com/shorts/"+YT[id]:"https://musclewiki.com/exercise/"+MW[id]}" target="_blank" rel="noopener">▶ Ver vídeo real ${YT[id]?"🟢🔴":"deste exercício"}</a>
+      <a class="btn btn-red" style="flex:1 1 100%;font-size:18px" href="${YT[id]?"https://www.youtube.com/shorts/"+YT[id]:YTQ[id]?"https://www.youtube.com/results?search_query="+encodeURIComponent(YTQ[id]):"https://musclewiki.com/exercise/"+MW[id]}" target="_blank" rel="noopener">▶ ${YTQ[id]&&!YT[id]?"Buscar vídeo real":"Ver vídeo real"} ${YT[id]?"🟢🔴":"deste exercício"}</a>
       ${YT2[id]?`<a class="btn btn-ghost" style="flex:1 1 100%;font-size:16px" href="${YT2[id].u}" target="_blank" rel="noopener">▶ 2ª opção · ${esc(YT2[id].l)}</a>`:""}
       ${S.ig?.[id]?`<a class="btn btn-ghost" style="width:auto;flex:1;font-size:16px" href="${esc(S.ig[id])}" target="_blank" rel="noopener">📸 Ver no Instagram</a>`:""}
       <button class="btn btn-ghost" style="width:auto;flex:1;font-size:16px" data-act="iglink" data-ex="${id}">📸 ${S.ig?.[id]?"Trocar link do Instagram":"Salvar link do Instagram"}</button>
@@ -1850,7 +1867,20 @@ const SIDE_DEF = {
     b:{H:[66,130],tr:104,W:[114,176]},
     bb:{tr:92,cv:10,W:[150,196]},
     hl:["th"], gl:["H","Th"], bm:["tr"], bg:["B"], ln:true,
-    fr:(J,h)=>h.plate(J.W,16)
+    eq:(J,h)=>h.L([112,22],[192,22],"#8a8c93",4)+h.rect(118,10,8,24,"#5b5e66",2)+h.rect(178,10,8,24,"#5b5e66",2)   // detalhe: barra reta comprida (de frente)
+      +`<text x="152" y="46" fill="#8a8c93" font-size="10" text-anchor="middle" font-family="sans-serif">barra reta comprida</text>`,
+    fr:(J,h)=>h.plate(J.W,19)
+  },
+  afundo:{
+    a:{H:[96,124],tr:178,A:[144,226],kb:-1,ua:2,fa:0},                  // pés parados: um à frente, outro atrás na ponta do pé
+    b:{H:[94,170],tr:180},                                               // desce reto: joelho de trás quase no chão, joelho da frente sobre o pé
+    bb:{H:[114,164],tr:146,A:[138,216],ft:120,ua:-14,fa:-14},            // joga o corpo à frente: tronco inclina, joelho passa da ponta do pé, calcanhar sobe
+    hl:["th"], gl:["Th","H"], bm:["tr","sh"], bg:["K","T"], ln:true,
+    eq:(J,h,p,bad)=>{ const BA=[54,220], H=J.H, l1=54*J.k, l2=52*J.k;   // perna de trás (mais escura)
+      const dx=BA[0]-H[0], dy=BA[1]-H[1], D=Math.hypot(dx,dy), d=Math.min(D,l1+l2-.01), a=(l1*l1-l2*l2+d*d)/(2*d), hh=Math.sqrt(Math.max(0,l1*l1-a*a));
+      const K=[H[0]+dx/D*a+dy/D*hh, H[1]+dy/D*a-dx/D*hh], T=[BA[0]+15,233];
+      return h.L(BA,T,"#6b6e75",8)+h.L(BA,K,"#6b6e75",12)+h.L(K,H,"#6b6e75",15); },
+    fr:(J,h)=>h.db(J.W)
   },
   hip_thrust:{
     a:{H:[100,214],S:[48,166],A:[160,226],kb:-1,W:[100,198],eb:1},
