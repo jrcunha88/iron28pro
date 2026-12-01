@@ -129,7 +129,10 @@ h3{font-size:18px;font-weight:600}
 .timer .t{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;min-width:96px}
 .timer.over{background:linear-gradient(180deg,#0f2b19,#09170e);border-top-color:var(--green)}
 .timer.over .t{color:var(--green)}
-.timer .tb{padding:10px 10px;min-width:44px;border-radius:10px;border:1px solid #4a2226;font-weight:700}
+.timer .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+.timer .in{gap:10px}
+.timer .t{font-size:40px;min-width:88px}
+.timer .tb{padding:10px 8px;min-width:44px;border-radius:10px;border:1px solid #4a2226;font-weight:700}
 .timer.over .tb{border-color:#1f5134}
 
 /* Abas */
@@ -937,7 +940,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "3.7";
+const APP_VERSAO = "3.8";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1174,7 +1177,7 @@ function blocoAquec(a,e,i){
   const feitos=(a.aq||{})[e.id]||[];
   return `<div class="aq"><div class="row between"><b>🔥 Aquecimento ${P.opc?"(opcional, só 1)":""}</b><span class="small muted">não conta no histórico</span></div>
     ${P.L.map((x,k)=>`<div class="aq-r ${feitos[k]?"ok":""}"><span class="grow num">Aquecimento ${k+1}: ${x.kg!=null?`<b>${x.kg}${P.un}</b>`:`<b>peso leve</b> (${x.lev} do que vai usar)`} × ${x.r}</span><button class="chk ${feitos[k]?"on":""}" aria-label="Aquecimento ${k+1}" data-act="aqOk" data-ex="${e.id}" data-k="${k}">${I.check}</button></div>`).join("")}
-    <div class="small">➡️ Depois: <b>Série 1 (vale)</b>${P.alvo?` com <b>${P.alvo}${P.un}</b>`:""}. Descanse 1 min após cada aquecimento.</div>
+    <div class="small">➡️ Ordem: ${P.L.map((x,k)=>`Aquec. ${k+1} → descanso 1:00`).join(" → ")} → <b>Série 1</b>${P.alvo?` com <b>${P.alvo}${P.un}</b>`:""}. <span class="muted">A Série 1 é a primeira que conta no histórico.</span></div>
     ${P.alvo?"":`<div class="small muted">Digite a carga da série 1 abaixo e eu calculo o aquecimento.</div>`}
   </div>`;
 }
@@ -1229,7 +1232,7 @@ function cardEx(a,e,i,cur,papel){
     ${aberto?`<div class="ex-b">
       <button class="media" data-act="lib" data-ex="${e.id}"><div class="thumb" style="overflow:hidden">${animThumb(e.id)}</div><div class="grow small"><b>Ver execução 🟢🔴</b><div class="muted">${esc(lib.m)} · ${esc(lib.e)}</div></div></button>
       ${par?`<div class="tip" style="margin-bottom:10px">🔁 Dupla com <b>${esc(par)}</b></div>`:""}
-      ${e.sobrar!=="—"?`<div class="stop">${reservaVis(e.sobrar)}<div><b>Pare quando ainda aguentar ${e.sobrar==="0"?"0 (até o limite)":"+"+e.sobrar.replace("–"," a +")}</b><span>repetições</span></div></div>`:""}
+      ${e.sobrar!=="—"?`<div class="stop">${reservaVis(e.sobrar)}<div><b>Pare quando ainda aguentar ${e.sobrar==="0"?"0 (até o limite)":"+"+e.sobrar.replace("–"," a +")}</b><span>repetições · é só um lembrete, não precisa tocar</span></div></div>`:""}
       ${!prev&&!semCargaEx(lib)?`<div class="tip" style="margin-bottom:10px">✍️ <b>1º treino: escolha sua carga.</b> Toque no campo e digite. Use um peso que dê as repetições com boa execução.</div>`:""}
       ${!done && !(r.sets||[]).some(x=>x.feito) ? (r.ini?`<div class="small muted" style="margin-bottom:8px">⏱ Começou às ${horaBR(r.ini)}</div>`:`<button class="btn btn-ghost" style="min-height:44px;font-size:15px;margin-bottom:10px" data-act="exIni" data-ex="${e.id}">▶ Começar este exercício <span class="small muted">(aparelho pronto)</span></button>`) : ""}
       ${blocoAquec(a,e,i)}
@@ -1576,13 +1579,13 @@ function renderTimer(){
     el.innerHTML=`<div class="timer pz"><div class="in"><div class="grow small"><div class="lbl" style="color:#f59e0b">Parado há ${m} min</div><div class="muted">Foi uma interrupção? Desconto do tempo de treino.</div></div><button class="tb" data-act="paradoSim">⏸ Sim</button><button class="tb" data-act="paradoNao">Não</button></div></div>`; return; }
   if(!t){ el.innerHTML=""; return; }
   const rest=(t.fim-Date.now())/1000, over=rest<=0;
-  const titulo = over ? (t.prox?"Descanso acabou · troca de aparelho":t.tipo==="aq"?"Aquecimento ok":"Descanso acabou · pode ir!") : (t.tipo==="aq"?"Descanso do aquecimento":"Descanso");
+  const titulo = over ? (t.prox?"Descanso acabou · troca de aparelho":t.tipo==="aq"?"Aquecimento ok":"Descanso acabou · pode ir!") : "Descanso";
   const sub = t.prox ? "🔧 Próximo: "+esc(t.prox) : esc(t.msg||t.label);
   el.innerHTML=`<div class="timer ${over?"over":""}" role="timer"><div class="in">
     <div style="text-align:center"><div class="t num">${over?"+"+mmss(-rest):mmss(rest)}</div>${over?`<div class="small" style="color:var(--green);margin-top:-4px">além do descanso</div>`:""}</div>
     <div class="grow small"><div class="lbl" style="color:${over?"var(--green)":"var(--steel-hi)"}">${titulo}</div><div class="ellip muted">${sub}</div>${t.id&&t.tipo!=="aq"&&t.total!==t.base?`<button class="pill" style="margin-top:4px" data-act="salvaDesc">💾 Usar ${mmss(t.total)} sempre</button>`:""}</div>
     ${over?"":`<button class="tb" data-act="menos15" aria-label="Menos 15 segundos">−15s</button><button class="tb" data-act="mais15" aria-label="Mais 15 segundos">+15s</button>`}
-    ${t.prox?`<button class="tb" data-act="timerFecha">Fechar</button>`:`<button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" data-act="timerSerie">▶ Começar série</button>`}
+    ${t.prox?`<button class="tb" data-act="timerFecha">Fechar</button>`:`<button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" data-act="timerSerie">${over?"▶ Começar série":"▶ Série"}</button>`}
   </div></div>`;
   if(over && !t.avisou){ t.avisou=true; t.bipAte=Date.now()+20000; save(); try{navigator.vibrate?.([400,150,400,150,400]);}catch(e){} document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),2500); }
   if(over && t.bipAte && Date.now()<t.bipAte && (!t.ultBip || Date.now()-t.ultBip>1800)){ t.ultBip=Date.now(); bip(); }
@@ -1592,9 +1595,31 @@ function checaParado(a){
   const ult=ultimaAcao(a), maxD=Math.max(120,...exSess(a).map(e=>descDe(e)||0)), lim=Math.max(6*60e3, (2*maxD+180)*1000);
   if(Date.now()-ult>lim && a.naoPerg!==ult){ a.perguntaParado={desde:ult}; save(); renderTimer(); }
 }
-let actx=null;
-function destravaSom(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const o=actx.createOscillator(),g=actx.createGain(); g.gain.value=0.0001; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.02); }catch(e){} }
-function bip(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const t0=actx.currentTime; [0,0.22,0.44,0.66].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=i%2?1320:990;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.9,t0+d+0.01);g.gain.setValueAtTime(0.9,t0+d+0.16);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.19);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+0.2);}); }catch(e){} }
+let actx=null, bipEl=null, bipUri=null;
+/* v3.8: o bip toca por um elemento <audio> (o iPhone toca esse tipo de som mesmo no modo silencioso;
+   o som feito por Web Audio fica mudo no silencioso). Web Audio fica só como reserva. */
+function bipWav(){
+  if(bipUri) return bipUri;
+  const sr=22050, dur=0.9, n=Math.floor(sr*dur), b=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,t)=>{ for(let k=0;k<t.length;k++) b.setUint8(o+k,t.charCodeAt(k)); };
+  w(0,"RIFF"); b.setUint32(4,36+n*2,true); w(8,"WAVEfmt "); b.setUint32(16,16,true); b.setUint16(20,1,true); b.setUint16(22,1,true);
+  b.setUint32(24,sr,true); b.setUint32(28,sr*2,true); b.setUint16(32,2,true); b.setUint16(34,16,true); w(36,"data"); b.setUint32(40,n*2,true);
+  for(let k=0;k<n;k++){ const t=k/sr, slot=Math.floor(t/0.22), dt=t-slot*0.22; let v=0;
+    if(slot<4 && dt<0.17){ const f=slot%2?1320:990, env=Math.min(1,dt/0.01,(0.17-dt)/0.02); v=(Math.sin(2*Math.PI*f*t)>=0?1:-1)*0.8*env; }
+    b.setInt16(44+k*2, v*32767, true); }
+  let bin=""; const u=new Uint8Array(b.buffer); for(let k=0;k<u.length;k+=8192) bin+=String.fromCharCode.apply(null,u.subarray(k,k+8192));
+  return bipUri="data:audio/wav;base64,"+btoa(bin);
+}
+function destravaSom(){
+  try{ if(!bipEl){ bipEl=new Audio(bipWav()); bipEl.preload="auto"; bipEl.setAttribute("playsinline",""); }
+    if(!bipEl._ok){ bipEl.muted=true; const p=bipEl.play(); const fim=()=>{ bipEl.pause(); bipEl.currentTime=0; bipEl.muted=false; }; if(p&&p.then) p.then(()=>{ bipEl._ok=true; fim(); }).catch(fim); else fim(); } }catch(e){}
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const o=actx.createOscillator(),g=actx.createGain(); g.gain.value=0.0001; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.02); }catch(e){}
+}
+function bipWeb(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); const t0=actx.currentTime; [0,0.22,0.44,0.66].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=i%2?1320:990;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.9,t0+d+0.01);g.gain.setValueAtTime(0.9,t0+d+0.16);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.19);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+0.2);}); }catch(e){} }
+function bip(){
+  if(bipEl && bipEl._ok){ try{ bipEl.muted=false; bipEl.currentTime=0; const p=bipEl.play(); if(p&&p.catch) p.catch(bipWeb); return; }catch(e){} }
+  bipWeb();
+}
 setInterval(()=>{ if(S.timer) renderTimer(); const el=$("#elap"), a=ativa(); if(el&&a) el.textContent=a.treinoIni?mmss(liquidoMs(a)/1000):"aquecendo"; const ag=$("#aqg"); if(ag&&a) ag.textContent=mmss((Date.now()-a.inicio)/1000); if(a && !S.timer) checaParado(a); },500);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ renderTimer(); if(ativa()) pedirWake(); } });
 
@@ -2019,7 +2044,7 @@ document.addEventListener("click",ev=>{
   const g=ev.target.closest("[data-go]"); if(g){ closeSheet(); return go(g.dataset.go); }
   const el=ev.target.closest("[data-act]"); if(!el) return;
   if(el.classList.contains("sheet-bg") && ev.target.closest("[data-stop]")) return;
-  const d=el.dataset, a=ativa(); if(!actx) destravaSom();
+  const d=el.dataset, a=ativa(); if(!actx||!(bipEl&&bipEl._ok)) destravaSom();
   switch(d.act){
     case "iniciar": if(ativa()) return go("treino"); if(d.t==="E" && !PROTOCOLO.sequencia.includes("E")) return sheetExtra(); window._ck=null; sheetCheckin(d.t); break;
     case "extraModo": iniciarExtra(d.v); break;
@@ -2031,7 +2056,7 @@ document.addEventListener("click",ev=>{
     case "crSair": clearInterval(window._crI); window._cr=null; closeSheet(); break;
     case "crPara": { const c=window._cr; clearInterval(window._crI); window._cr=null; closeSheet(); if(!c||!c.ini) break; const sec=Math.round((Date.now()-c.ini)/1000); if(sec<1) break; marcaSerie(c.id,c.k,{reps:sec,ti:c.ini}); toast(sec+" s salvos"); break; }
     case "aqOk": { comecaTreino(a); a.aq=a.aq||{}; const l=a.aq[d.ex]=a.aq[d.ex]||[]; const k=+d.k; l[k]=l[k]?false:Date.now();
-      if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||k>=P.L.length-1; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1 (vale)":"Agora: Aquecimento "+(k+2)}); }
+      if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||k>=P.L.length-1; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1":"Agora: Aquecimento "+(k+2)}); }
       save(); render(); break; }
     case "sob": logEx(a,d.ex).sets[+d.k].sob=d.v; save(); render(); break;
     case "pular": confirmar("Pular exercício?","Por quê? Fica registrado no histórico.",["Aparelho ocupado","Dor ou desconforto","Sem tempo","Outro"].map(m=>`<button class="btn btn-ghost" data-act="pularMotivo" data-ex="${d.ex}" data-v="${m}">${m}</button>`).join("")); break;
