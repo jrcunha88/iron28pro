@@ -225,7 +225,7 @@ const PROTO_BASE = {
   primeiro: "B",
   treinos: {
     A:{nome:"Superior 1",foco:"Peito e costas",min:60,ex:[
-      ["supino_halter",3,8,12,120,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_halter",3,8,12,120,"1–2"],
+      ["supino_barra",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_barra",3,8,12,120,"1–2"],
       ["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,60,"0–1"],["rosca_w",3,10,15,60,"0–1"]]},
     B:{nome:"Inferior 1",foco:"Frente da coxa",min:60,ex:[
       ["agachamento_guiado",3,6,10,150,"1–2"],["leg_press",3,10,15,120,"1–2"],["extensora",3,12,15,90,"0–1"],
@@ -264,6 +264,8 @@ const EXS = {
   abd_reverso:{anim:"abd_rev",okTag:"Lombar no chão · abdômen",badTag:"Balança as pernas · puxa o pescoço",n:"Abdominal reverso no chão",m:"Abdômen",e:"Chão",u:"rep",inc:0,ok:["Lombar colada no chão","Leve os joelhos ao peito tirando o quadril","Desça devagar"],bad:["Balançar as pernas","Puxar pelo pescoço"]},
   remada_unilateral:{anim:"remada_uni",okTag:"Costas retas · cotovelo ao quadril",badTag:"Gira e arredonda as costas",n:"Remada com halter montado, um braço",m:"Costas",e:"Halter montado + banco",u:"kg",inc:4,lado:true,ok:["Mão e joelho apoiados no banco","Puxe o cotovelo em direção ao quadril","Costas retas"],bad:["Girar o tronco","Puxar com o bíceps","Arredondar as costas"]},
   supino_halter:{anim:"supino_halter",okTag:"Desce até a linha do peito",badTag:"Desce demais · ombro sofre",n:"Supino reto no banco com halteres",m:"Peito",e:"Banco reto + halteres montados",u:"kg/halter",inc:4,ok:["Escápulas juntas","Desça até a linha do peito","Suba aproximando os halteres"],bad:["Cotovelos muito abertos","Bater os halteres em cima","Descer sem controle"]},
+  supino_barra:{anim:"supino_barra",okTag:"Barra no meio do peito · peito",badTag:"Quadril sai do banco · quica",n:"Supino reto no banco com barra",m:"Peito",e:"Banco reto com suporte + barra longa",u:"kg",inc:2,lk:true,ok:["Olhos embaixo da barra ao deitar","Escápulas juntas e para baixo, peito alto","Barra desce controlada até o meio do peito","Sem ajudante: pare 1–2 repetições antes do limite"],bad:["Quicar a barra no peito","Tirar o quadril do banco","Cotovelos abertos a 90° do corpo","Ir até a falha sozinho, sem ajudante"]},
+  supino_incl_barra:{anim:"supino_incl_barra",okTag:"Banco a 30° · parte de cima do peito",badTag:"Banco em pé demais · vira ombro",n:"Supino inclinado no banco com barra (~30°)",m:"Peito",e:"Banco inclinado com suporte + barra longa",u:"kg",inc:2,lk:true,ok:["Banco a cerca de 30°","Barra desce na parte de cima do peito","Escápulas firmes no banco","Sem ajudante: pare 1–2 repetições antes do limite"],bad:["Banco muito inclinado (vira ombro)","Descer sem controle","Arquear demais a lombar","Ir até a falha sozinho, sem ajudante"]},
   supino_incl_halter:{anim:"supino_incl_halter",okTag:"Banco a 30° · parte de cima do peito",badTag:"Banco em pé demais · vira ombro",n:"Supino inclinado no banco com halteres (~30°)",m:"Peito",e:"Banco inclinado + halteres montados",u:"kg/halter",inc:4,ok:["Banco a cerca de 30° (2º ou 3º furo)","Halteres descem na linha da parte de cima do peito","Escápulas juntas e firmes no banco","Suba aproximando os halteres"],bad:["Banco muito inclinado (vira ombro)","Cotovelos abertos a 90° do corpo","Bater os halteres em cima","Arquear demais a lombar"]},
   puxada_triangulo:{anim:"puxada",okTag:"Cotovelos para baixo · costas",badTag:"Joga o tronco para trás",n:"Puxada alta com triângulo",m:"Costas",e:"Puxada alta",u:"kg",inc:5,maq:true,ok:["Peito alto","Puxe até a parte de cima do peito","Suba controlando"],bad:["Jogar o tronco para trás","Encolher os ombros"]},
   crucifixo_cabo:{anim:"crucifixo_cabo",okTag:"Fecha com a força do peito",badTag:"Ombro sobe · empurra com o braço",n:"Crucifixo no crossover (cabo)",m:"Peito",e:"Crossover, polias na altura do ombro",u:"kg",inc:5,maq:true,ok:["Um pé à frente, tronco levemente inclinado","Cotovelos levemente dobrados e fixos","Feche as mãos na frente do peito e segure 1 s"],bad:["Dobrar e esticar os cotovelos (vira supino)","Ombros subindo","Abrir além do conforto do ombro"]},
@@ -299,7 +301,7 @@ const YT2 = {
   panturrilha_lp:{u:"https://musclewiki.com/exercise/smith-machine-calf-raise",l:"Smith 90°: panturrilha em pé"},
   encolhimento:{u:"https://www.youtube.com/shorts/VkZQsM7ZfsI",l:"Com halteres"}
 };
-const MW = {"supino_guiado": "smith-machine-bench-press", "puxada_aberta": "machine-pulldown", "supino_incl_guiado": "smith-machine-incline-bench-press", "remada_baixa": "machine-seated-cable-row", "lateral_cabo": "cable-low-single-arm-lateral-raise", "triceps_v": "cable-bar-pushdown", "rosca_w": "ez-bar-curl", "agachamento_guiado": "smith-machine-squat", "leg_press": "machine-leg-press", "extensora": "machine-leg-extension", "flexora": "machine-seated-leg-curl", "adutora": "machine-hip-adduction", "abdutora": "machine-hip-abduction", "panturrilha_lp": "calf-raises", "abd_reverso": "reverse-crunch", "remada_unilateral": "dumbbell-row-unilateral", "supino_halter": "dumbbell-bench-press", "puxada_triangulo": "machine-pulldown", "crucifixo_voador": "machine-pec-fly", "voador_inverso": "machine-reverse-fly", "lateral_halter": "dumbbell-lateral-raise", "martelo_corda": "cable-rope-hammer-curl", "triceps_cabeca": "cable-rope-overhead-tricep-extension", "stiff": "barbell-romanian-deadlift", "elevacao_pelvica": "barbell-hip-thrust", "leg_press_alto": "machine-leg-press", "prancha": "forearm-plank", "encolhimento": "barbell-shrug", "triceps_testa": "barbell-skullcrusher", "rosca_polia": "cable-bar-curl", "triceps_corda": "cable-rope-pushdown", "supino_incl_halter": "dumbbell-incline-bench-press"};
+const MW = {"supino_guiado": "smith-machine-bench-press", "puxada_aberta": "machine-pulldown", "supino_incl_guiado": "smith-machine-incline-bench-press", "remada_baixa": "machine-seated-cable-row", "lateral_cabo": "cable-low-single-arm-lateral-raise", "triceps_v": "cable-bar-pushdown", "rosca_w": "ez-bar-curl", "agachamento_guiado": "smith-machine-squat", "leg_press": "machine-leg-press", "extensora": "machine-leg-extension", "flexora": "machine-seated-leg-curl", "adutora": "machine-hip-adduction", "abdutora": "machine-hip-abduction", "panturrilha_lp": "calf-raises", "abd_reverso": "reverse-crunch", "remada_unilateral": "dumbbell-row-unilateral", "supino_halter": "dumbbell-bench-press", "puxada_triangulo": "machine-pulldown", "crucifixo_voador": "machine-pec-fly", "voador_inverso": "machine-reverse-fly", "lateral_halter": "dumbbell-lateral-raise", "martelo_corda": "cable-rope-hammer-curl", "triceps_cabeca": "cable-rope-overhead-tricep-extension", "stiff": "barbell-romanian-deadlift", "elevacao_pelvica": "barbell-hip-thrust", "leg_press_alto": "machine-leg-press", "prancha": "forearm-plank", "encolhimento": "barbell-shrug", "triceps_testa": "barbell-skullcrusher", "rosca_polia": "cable-bar-curl", "triceps_corda": "cable-rope-pushdown", "supino_incl_halter": "dumbbell-incline-bench-press", "supino_barra": "barbell-bench-press", "supino_incl_barra": "barbell-incline-bench-press"};
 
 /* ===================== CADASTRO E GERADOR DE TREINO (offline, por regras) ===================== */
 /* Perfil padrão de quem já usava o app (sem dados pessoais: o site é público). Os dados chegam por link privado #perfil=... */
@@ -313,9 +315,10 @@ const FULL3 = {versao:"3 dias",sequencia:["A","B","C"],primeiro:"A",treinos:{
   C:{nome:"Corpo todo 3",foco:"Glúteos, costas e ombros",min:55,ex:[["elevacao_pelvica",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],["supino_incl_halter",3,8,12,120,"1–2"],["extensora",2,12,15,90,"0–1"],["face_pull",2,12,15,60,"0–1"],["prancha",2,30,45,60,"—"]]}}};
 /* Alternativas: mesmo músculo, aparelhos da academia */
 const ALT = {
-  supino_guiado:["supino_halter","supino_incl_halter","crucifixo_cabo"], supino_incl_guiado:["supino_incl_halter","supino_halter","crucifixo_cabo"],
-  supino_halter:["supino_incl_halter","crucifixo_cabo","crucifixo_voador"], supino_incl_halter:["supino_halter","crucifixo_cabo","crucifixo_voador"],
-  crucifixo_cabo:["crucifixo_voador","supino_halter","supino_incl_halter"], crucifixo_voador:["crucifixo_cabo","supino_halter","supino_incl_halter"],
+  supino_guiado:["supino_barra","supino_halter","crucifixo_cabo"], supino_incl_guiado:["supino_incl_barra","supino_incl_halter","crucifixo_cabo"],
+  supino_barra:["supino_halter","supino_incl_barra","supino_incl_halter","crucifixo_cabo"], supino_incl_barra:["supino_incl_halter","supino_barra","supino_halter","crucifixo_cabo"],
+  supino_halter:["supino_barra","supino_incl_halter","supino_incl_barra","crucifixo_cabo"], supino_incl_halter:["supino_incl_barra","supino_halter","supino_barra","crucifixo_cabo"],
+  crucifixo_cabo:["crucifixo_voador","supino_halter","supino_barra"], crucifixo_voador:["crucifixo_cabo","supino_halter","supino_barra"],
   puxada_aberta:["puxada_triangulo","remada_baixa","remada_unilateral"], puxada_triangulo:["puxada_aberta","remada_baixa","remada_unilateral"],
   remada_baixa:["remada_unilateral","puxada_triangulo","puxada_aberta"], remada_unilateral:["remada_baixa","puxada_triangulo","puxada_aberta"],
   lateral_cabo:["lateral_halter","face_pull"], lateral_halter:["lateral_cabo","face_pull"], voador_inverso:["face_pull","lateral_cabo"], face_pull:["voador_inverso","remada_baixa"],
@@ -331,11 +334,11 @@ const ALT = {
 };
 /* exercícios que saem por idade ou limitação (troca pelo 1º da lista ALT que não esteja no treino) */
 const TIRA = {
-  idoso:["agachamento_guiado","afundo","stiff","remada_unilateral","supino_halter","supino_incl_halter","triceps_testa","elevacao_pelvica","abd_reverso"],
+  idoso:["agachamento_guiado","afundo","stiff","remada_unilateral","supino_halter","supino_incl_halter","supino_barra","supino_incl_barra","triceps_testa","elevacao_pelvica","abd_reverso"],
   joelho:["agachamento_guiado","afundo"], lombar:["stiff","agachamento_guiado","remada_unilateral","elevacao_pelvica","abd_reverso"],
   ombro:["supino_halter","supino_incl_halter","triceps_testa","triceps_cabeca","lateral_cabo"], pressao:[]
 };
-const PREF_IDOSO = {afundo:["leg_press","extensora"],stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["crucifixo_voador","crucifixo_cabo"],supino_incl_halter:["crucifixo_cabo","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
+const PREF_IDOSO = {afundo:["leg_press","extensora"],stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["crucifixo_voador","crucifixo_cabo"],supino_incl_halter:["crucifixo_cabo","crucifixo_voador"],supino_barra:["crucifixo_voador","crucifixo_cabo"],supino_incl_barra:["crucifixo_cabo","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
 function gerarPlano(p){
   const idoso=(+p.idade||0)>=60, ini=p.nivel==="ini", lim=p.lim||[], dias=+p.dias||4;
   if(dias===4 && !ini && !idoso && !lim.length && p.objetivo!=="saude") return null;   // = protocolo IRON 28 v1.2 aprovado
@@ -936,7 +939,7 @@ function sugerirEmpurrar(a,base,velho){
   const lista=exSess(a); if(lista.some(e=>ehEmpurrarPeito(e.id))) return;
   const alvo=lista.find(e=>ehCrucifixo(e.id) && e.base!==base && !(a.log[e.id]?.sets||[]).some(x=>x.feito));
   if(!alvo) return;
-  const ids=new Set([...lista.map(e=>e.id),velho]), sup=["supino_halter","supino_incl_halter"].find(x=>!ids.has(x)&&EXS[x]); if(!sup) return;
+  const ids=new Set([...lista.map(e=>e.id),velho]), sup=["supino_barra","supino_halter","supino_incl_barra","supino_incl_halter"].find(x=>!ids.has(x)&&EXS[x]); if(!sup) return;
   confirmar("Treino ficou sem empurrar",`Hoje você trocou o supino por um crucifixo, então o peito está fazendo só crucifixo. Os dois trabalham o peito, mas o supino também puxa mais carga e usa tríceps e ombro da frente. Quer fazer <b>${esc(EXS[sup].n)}</b> no lugar de <b>${esc(EXS[alvo.id].n)}</b>? Vale só para hoje.`,
     `<button class="btn" data-act="trocaHoje" data-base="${alvo.base}" data-v="${sup}">Sim, trocar só hoje</button>`);
 }
@@ -969,14 +972,14 @@ function migrarSupinoC(){
 /* v3.9: supinos na Smith viram supinos no banco com halteres; treino A sem dupla; elevação lateral com 1:00 de descanso */
 function migrarSupinoBanco(){
   if(S._migBanco) return; S._migBanco=1;
-  const novo={supino_guiado:"supino_halter",supino_incl_guiado:"supino_incl_halter"};
+  const novo={supino_guiado:"supino_barra",supino_incl_guiado:"supino_incl_barra"};
   const a=ativa();   // treino em andamento: congela a lista de hoje até terminar
   if(a && !a.ex && (a.treino==="A"||a.treino==="C") && !S.plano){ const tr=S.trocas||{}, V={A:[["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,0,"0–1","A6"],["rosca_w",3,10,15,75,"0–1","A6"]]};
     const L=V[a.treino]||PROTO_BASE.treinos.C.ex.map(x=>x[0]==="supino_halter"?["supino_guiado",...x.slice(1)]:x);
     a.ex=L.map(x=>({id:tr[x[0]]||x[0],base:x[0],series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null})); }
   if(!S.plano) S.sessoes.forEach(z=>{ if(z!==a && !z.ex && (z.treino==="A"||z.treino==="C")){ const tr=S.trocas||{}, L=z.treino==="A"?[["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,0,"0–1","A6"],["rosca_w",3,10,15,75,"0–1","A6"]]:PROTO_BASE.treinos.C.ex.map(x=>x[0]==="supino_halter"?["supino_guiado",...x.slice(1)]:x);
     z.ex=L.map(x=>({id:tr[x[0]]||x[0],base:x[0],series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null})); } });
-  const troca=pl=>{ if(!pl||!pl.treinos) return; Object.values(pl.treinos).forEach(T=>T.ex.forEach(x=>{ if(novo[x[0]]){ x[0]=novo[x[0]]; if(x[2]<8){ x[2]=8; x[3]=12; x[4]=120; } } if(x[0]==="lateral_cabo"&&!x[4]&&!x[6]) x[4]=60; })); };
+  const troca=pl=>{ if(!pl||!pl.treinos) return; Object.values(pl.treinos).forEach(T=>T.ex.forEach(x=>{ if(novo[x[0]]){ x[0]=novo[x[0]]; } if(x[0]==="lateral_cabo"&&!x[4]&&!x[6]) x[4]=60; })); };
   troca(S.plano); troca(S.planoOriginal); troca(S.planoAnterior&&S.planoAnterior.plano); troca(S.semana&&S.semana.plano);
   if(S.trocas){ Object.keys(S.trocas).forEach(k=>{ if(novo[k]||novo[S.trocas[k]]){ delete S.trocas[k]; if(S.trocaMotivo) delete S.trocaMotivo[k]; } }); }
   if(S.descPref && S.descPref.lateral_cabo===0) delete S.descPref.lateral_cabo;
@@ -1834,6 +1837,21 @@ const SIDE_DEF = {
     ba:{tr:210,W:[98,58]}, bb:{W:[98,102]},
     hl:["trU"], gl:["C"], bm:["tr"], bg:["S"],
     eq:(J,h)=>h.poly([[J.H[0]+6,J.H[1]+10],J.S.map((x,i)=>x+(i?14:4)),J.S.map((x,i)=>x+(i?4:-10)),[J.H[0]+8,J.H[1]]],"#2f3036")+h.rect(J.H[0]-24,J.H[1]+6,40,8,"#2f3036")+h.rect(J.H[0]-6,J.H[1]+14,6,236-J.H[1]-14)+h.rail(82),
+    fr:(J,h)=>h.plate(J.W,14)
+  },
+  supino_barra:{
+    a:{H:[128,160],S:[58,160],A:[160,226],W:[88,92],eb:1},
+    b:{W:[88,142]},
+    bb:{H:[128,138],W:[88,150]},
+    hl:["trU"], gl:["C"], bm:["trL"], bg:["H"],
+    eq:(J,h)=>BENCH(168)(J,h), fr:(J,h)=>h.plate(J.W,14)
+  },
+  supino_incl_barra:{
+    a:{H:[122,176],tr:238,A:[162,226],W:[82,84],eb:1},
+    b:{W:[82,128]},
+    ba:{tr:210,W:[98,58]}, bb:{W:[98,102]},
+    hl:["trU"], gl:["C"], bm:["tr"], bg:["S"],
+    eq:(J,h)=>h.poly([[J.H[0]+6,J.H[1]+10],J.S.map((x,i)=>x+(i?14:4)),J.S.map((x,i)=>x+(i?4:-10)),[J.H[0]+8,J.H[1]]],"#2f3036")+h.rect(J.H[0]-24,J.H[1]+6,40,8,"#2f3036")+h.rect(J.H[0]-6,J.H[1]+14,6,236-J.H[1]-14),
     fr:(J,h)=>h.plate(J.W,14)
   },
   supino_incl_halter:{
