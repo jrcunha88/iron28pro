@@ -219,26 +219,26 @@ body.flash::after{content:"";position:fixed;inset:0;background:var(--green);opac
    ============================================================ */
 const ORDEM_TXT = `<div class="tip">🔢 <b>Siga esta ordem.</b> Primeiro os exercícios grandes (mais energia), depois os isolados e o abdômen no fim. Aparelho ocupado? Pule e volte depois.</div>`;
 const PROTO_BASE = {
-  versao: "v1.3",
+  versao: "v1.4",
   sequencia: ["A","B","C","D"],
   extra: "E",
   primeiro: "B",
   treinos: {
     A:{nome:"Superior 1",foco:"Peito e costas",min:60,ex:[
-      ["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],
-      ["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,0,"0–1"],["triceps_v",3,10,15,0,"0–1","A6"],["rosca_w",3,10,15,75,"0–1","A6"]]},
+      ["supino_halter",3,8,12,120,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_halter",3,8,12,120,"1–2"],
+      ["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,60,"0–1"],["rosca_w",3,10,15,60,"0–1"]]},
     B:{nome:"Inferior 1",foco:"Frente da coxa",min:60,ex:[
       ["agachamento_guiado",3,6,10,150,"1–2"],["leg_press",3,10,15,120,"1–2"],["extensora",3,12,15,90,"0–1"],
       ["flexora",3,10,15,90,"0–1"],["adutora",2,12,15,75,"1"],["panturrilha_lp",3,10,15,75,"0–1"],["abd_reverso",2,10,15,60,"1"]]},
     C:{nome:"Superior 2",foco:"Costas e ombros",min:60,ex:[
-      ["remada_unilateral",3,8,12,90,"1–2"],["supino_guiado",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],
+      ["remada_unilateral",3,8,12,90,"1–2"],["supino_halter",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],
       ["crucifixo_cabo",2,12,15,75,"0–1"],["voador_inverso",3,12,20,0,"0–1","C5"],["lateral_halter",3,12,20,75,"0–1","C5"],
       ["martelo_corda",2,10,15,0,"0–1","C6"],["triceps_cabeca",2,10,15,75,"0–1","C6"]]},
     D:{nome:"Inferior 2",foco:"Posterior e glúteos",min:60,ex:[
       ["stiff",3,6,10,150,"1–2"],["afundo",3,10,12,120,"1–2"],["leg_press_alto",3,10,12,120,"1–2"],["flexora",3,10,15,90,"0–1"],
       ["extensora",2,12,15,90,"0–1"],["abdutora",2,15,20,60,"1"],["panturrilha_lp",3,10,15,75,"0–1"],["prancha",2,30,45,60,"—"]]},
     E:{nome:"Extra opcional",foco:"Ombros, braços e trapézio",min:35,ex:[
-      ["lateral_cabo",3,12,20,0,"0–1"],["face_pull",2,12,15,75,"0–1"],["encolhimento",2,10,15,90,"1"],
+      ["lateral_cabo",3,12,20,60,"0–1"],["face_pull",2,12,15,75,"0–1"],["encolhimento",2,10,15,90,"1"],
       ["rosca_w",2,8,12,0,"0–1","E4"],["triceps_testa",2,8,12,90,"0–1","E4"]]}
   }
 };
@@ -263,7 +263,8 @@ const EXS = {
   panturrilha_lp:{anim:"panturrilha",okTag:"Joelho reto · panturrilha",badTag:"Dobra os joelhos",n:"Panturrilha no leg press",m:"Panturrilha",e:"Leg press",u:"kg",inc:2,lk:true,ok:["Só a ponta dos pés na plataforma","Desça alongando bem","Suba até o máximo e segure 1 s"],bad:["Dobrar os joelhos","Quicar embaixo","Fazer sem as travas"]},
   abd_reverso:{anim:"abd_rev",okTag:"Lombar no chão · abdômen",badTag:"Balança as pernas · puxa o pescoço",n:"Abdominal reverso no chão",m:"Abdômen",e:"Chão",u:"rep",inc:0,ok:["Lombar colada no chão","Leve os joelhos ao peito tirando o quadril","Desça devagar"],bad:["Balançar as pernas","Puxar pelo pescoço"]},
   remada_unilateral:{anim:"remada_uni",okTag:"Costas retas · cotovelo ao quadril",badTag:"Gira e arredonda as costas",n:"Remada com halter montado, um braço",m:"Costas",e:"Halter montado + banco",u:"kg",inc:4,lado:true,ok:["Mão e joelho apoiados no banco","Puxe o cotovelo em direção ao quadril","Costas retas"],bad:["Girar o tronco","Puxar com o bíceps","Arredondar as costas"]},
-  supino_halter:{anim:"supino_halter",okTag:"Desce até a linha do peito",badTag:"Desce demais · ombro sofre",n:"Supino reto com halteres montados",m:"Peito",e:"Halteres montados",u:"kg/halter",inc:4,ok:["Escápulas juntas","Desça até a linha do peito","Suba aproximando os halteres"],bad:["Cotovelos muito abertos","Bater os halteres em cima","Descer sem controle"]},
+  supino_halter:{anim:"supino_halter",okTag:"Desce até a linha do peito",badTag:"Desce demais · ombro sofre",n:"Supino reto no banco com halteres",m:"Peito",e:"Banco reto + halteres montados",u:"kg/halter",inc:4,ok:["Escápulas juntas","Desça até a linha do peito","Suba aproximando os halteres"],bad:["Cotovelos muito abertos","Bater os halteres em cima","Descer sem controle"]},
+  supino_incl_halter:{anim:"supino_incl_halter",okTag:"Banco a 30° · parte de cima do peito",badTag:"Banco em pé demais · vira ombro",n:"Supino inclinado no banco com halteres (~30°)",m:"Peito",e:"Banco inclinado + halteres montados",u:"kg/halter",inc:4,ok:["Banco a cerca de 30° (2º ou 3º furo)","Halteres descem na linha da parte de cima do peito","Escápulas juntas e firmes no banco","Suba aproximando os halteres"],bad:["Banco muito inclinado (vira ombro)","Cotovelos abertos a 90° do corpo","Bater os halteres em cima","Arquear demais a lombar"]},
   puxada_triangulo:{anim:"puxada",okTag:"Cotovelos para baixo · costas",badTag:"Joga o tronco para trás",n:"Puxada alta com triângulo",m:"Costas",e:"Puxada alta",u:"kg",inc:5,maq:true,ok:["Peito alto","Puxe até a parte de cima do peito","Suba controlando"],bad:["Jogar o tronco para trás","Encolher os ombros"]},
   crucifixo_cabo:{anim:"crucifixo_cabo",okTag:"Fecha com a força do peito",badTag:"Ombro sobe · empurra com o braço",n:"Crucifixo no crossover (cabo)",m:"Peito",e:"Crossover, polias na altura do ombro",u:"kg",inc:5,maq:true,ok:["Um pé à frente, tronco levemente inclinado","Cotovelos levemente dobrados e fixos","Feche as mãos na frente do peito e segure 1 s"],bad:["Dobrar e esticar os cotovelos (vira supino)","Ombros subindo","Abrir além do conforto do ombro"]},
   crucifixo_voador:{anim:"crucifixo",okTag:"Fecha com a força do peito",badTag:"Ombro sobe · empurra com o braço",n:"Crucifixo no voador",m:"Peito",e:"Voador",u:"kg",inc:5,maq:true,ok:["Cotovelos levemente dobrados","Feche pela força do peito","Abra devagar"],bad:["Abrir além do conforto do ombro","Empurrar com os braços"]},
@@ -298,7 +299,7 @@ const YT2 = {
   panturrilha_lp:{u:"https://musclewiki.com/exercise/smith-machine-calf-raise",l:"Smith 90°: panturrilha em pé"},
   encolhimento:{u:"https://www.youtube.com/shorts/VkZQsM7ZfsI",l:"Com halteres"}
 };
-const MW = {"supino_guiado": "smith-machine-bench-press", "puxada_aberta": "machine-pulldown", "supino_incl_guiado": "smith-machine-incline-bench-press", "remada_baixa": "machine-seated-cable-row", "lateral_cabo": "cable-low-single-arm-lateral-raise", "triceps_v": "cable-bar-pushdown", "rosca_w": "ez-bar-curl", "agachamento_guiado": "smith-machine-squat", "leg_press": "machine-leg-press", "extensora": "machine-leg-extension", "flexora": "machine-seated-leg-curl", "adutora": "machine-hip-adduction", "abdutora": "machine-hip-abduction", "panturrilha_lp": "calf-raises", "abd_reverso": "reverse-crunch", "remada_unilateral": "dumbbell-row-unilateral", "supino_halter": "dumbbell-bench-press", "puxada_triangulo": "machine-pulldown", "crucifixo_voador": "machine-pec-fly", "voador_inverso": "machine-reverse-fly", "lateral_halter": "dumbbell-lateral-raise", "martelo_corda": "cable-rope-hammer-curl", "triceps_cabeca": "cable-rope-overhead-tricep-extension", "stiff": "barbell-romanian-deadlift", "elevacao_pelvica": "barbell-hip-thrust", "leg_press_alto": "machine-leg-press", "prancha": "forearm-plank", "encolhimento": "barbell-shrug", "triceps_testa": "barbell-skullcrusher", "rosca_polia": "cable-bar-curl", "triceps_corda": "cable-rope-pushdown"};
+const MW = {"supino_guiado": "smith-machine-bench-press", "puxada_aberta": "machine-pulldown", "supino_incl_guiado": "smith-machine-incline-bench-press", "remada_baixa": "machine-seated-cable-row", "lateral_cabo": "cable-low-single-arm-lateral-raise", "triceps_v": "cable-bar-pushdown", "rosca_w": "ez-bar-curl", "agachamento_guiado": "smith-machine-squat", "leg_press": "machine-leg-press", "extensora": "machine-leg-extension", "flexora": "machine-seated-leg-curl", "adutora": "machine-hip-adduction", "abdutora": "machine-hip-abduction", "panturrilha_lp": "calf-raises", "abd_reverso": "reverse-crunch", "remada_unilateral": "dumbbell-row-unilateral", "supino_halter": "dumbbell-bench-press", "puxada_triangulo": "machine-pulldown", "crucifixo_voador": "machine-pec-fly", "voador_inverso": "machine-reverse-fly", "lateral_halter": "dumbbell-lateral-raise", "martelo_corda": "cable-rope-hammer-curl", "triceps_cabeca": "cable-rope-overhead-tricep-extension", "stiff": "barbell-romanian-deadlift", "elevacao_pelvica": "barbell-hip-thrust", "leg_press_alto": "machine-leg-press", "prancha": "forearm-plank", "encolhimento": "barbell-shrug", "triceps_testa": "barbell-skullcrusher", "rosca_polia": "cable-bar-curl", "triceps_corda": "cable-rope-pushdown", "supino_incl_halter": "dumbbell-incline-bench-press"};
 
 /* ===================== CADASTRO E GERADOR DE TREINO (offline, por regras) ===================== */
 /* Perfil padrão de quem já usava o app (sem dados pessoais: o site é público). Os dados chegam por link privado #perfil=... */
@@ -307,13 +308,14 @@ const OBJETIVOS = {recomp:"Perder gordura e ganhar músculo",hiper:"Ganhar músc
 const NIVEIS = {ini:"Iniciante",inter:"Intermediário",avan:"Avançado"};
 const LIMS = {joelho:"Dor no joelho",lombar:"Dor na lombar",ombro:"Dor no ombro",pressao:"Pressão alta ou coração"};
 const FULL3 = {versao:"3 dias",sequencia:["A","B","C"],primeiro:"A",treinos:{
-  A:{nome:"Corpo todo 1",foco:"Pernas, peito e costas",min:55,ex:[["agachamento_guiado",3,8,12,150,"1–2"],["supino_guiado",3,8,12,120,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["flexora",2,10,15,90,"0–1"],["lateral_halter",2,12,15,60,"0–1"],["abd_reverso",2,10,15,60,"1"]]},
+  A:{nome:"Corpo todo 1",foco:"Pernas, peito e costas",min:55,ex:[["agachamento_guiado",3,8,12,150,"1–2"],["supino_halter",3,8,12,120,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["flexora",2,10,15,90,"0–1"],["lateral_halter",2,12,15,60,"0–1"],["abd_reverso",2,10,15,60,"1"]]},
   B:{nome:"Corpo todo 2",foco:"Pernas, costas e braços",min:55,ex:[["leg_press",3,10,15,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["supino_halter",3,8,12,120,"1–2"],["stiff",2,8,12,120,"1–2"],["rosca_w",2,10,15,60,"0–1"],["triceps_corda",2,10,15,60,"0–1"]]},
-  C:{nome:"Corpo todo 3",foco:"Glúteos, costas e ombros",min:55,ex:[["elevacao_pelvica",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["extensora",2,12,15,90,"0–1"],["face_pull",2,12,15,60,"0–1"],["prancha",2,30,45,60,"—"]]}}};
+  C:{nome:"Corpo todo 3",foco:"Glúteos, costas e ombros",min:55,ex:[["elevacao_pelvica",3,8,12,120,"1–2"],["puxada_triangulo",3,8,12,120,"1–2"],["supino_incl_halter",3,8,12,120,"1–2"],["extensora",2,12,15,90,"0–1"],["face_pull",2,12,15,60,"0–1"],["prancha",2,30,45,60,"—"]]}}};
 /* Alternativas: mesmo músculo, aparelhos da academia */
 const ALT = {
-  supino_guiado:["supino_halter","supino_incl_guiado","crucifixo_cabo"], supino_incl_guiado:["supino_guiado","supino_halter","crucifixo_cabo"],
-  supino_halter:["supino_guiado","supino_incl_guiado","crucifixo_voador"], crucifixo_cabo:["crucifixo_voador","supino_guiado","supino_halter"], crucifixo_voador:["crucifixo_cabo","supino_guiado","supino_halter"],
+  supino_guiado:["supino_halter","supino_incl_halter","crucifixo_cabo"], supino_incl_guiado:["supino_incl_halter","supino_halter","crucifixo_cabo"],
+  supino_halter:["supino_incl_halter","crucifixo_cabo","crucifixo_voador"], supino_incl_halter:["supino_halter","crucifixo_cabo","crucifixo_voador"],
+  crucifixo_cabo:["crucifixo_voador","supino_halter","supino_incl_halter"], crucifixo_voador:["crucifixo_cabo","supino_halter","supino_incl_halter"],
   puxada_aberta:["puxada_triangulo","remada_baixa","remada_unilateral"], puxada_triangulo:["puxada_aberta","remada_baixa","remada_unilateral"],
   remada_baixa:["remada_unilateral","puxada_triangulo","puxada_aberta"], remada_unilateral:["remada_baixa","puxada_triangulo","puxada_aberta"],
   lateral_cabo:["lateral_halter","face_pull"], lateral_halter:["lateral_cabo","face_pull"], voador_inverso:["face_pull","lateral_cabo"], face_pull:["voador_inverso","remada_baixa"],
@@ -329,11 +331,11 @@ const ALT = {
 };
 /* exercícios que saem por idade ou limitação (troca pelo 1º da lista ALT que não esteja no treino) */
 const TIRA = {
-  idoso:["agachamento_guiado","afundo","stiff","remada_unilateral","supino_halter","triceps_testa","elevacao_pelvica","abd_reverso"],
+  idoso:["agachamento_guiado","afundo","stiff","remada_unilateral","supino_halter","supino_incl_halter","triceps_testa","elevacao_pelvica","abd_reverso"],
   joelho:["agachamento_guiado","afundo"], lombar:["stiff","agachamento_guiado","remada_unilateral","elevacao_pelvica","abd_reverso"],
-  ombro:["supino_halter","triceps_testa","triceps_cabeca","lateral_cabo"], pressao:[]
+  ombro:["supino_halter","supino_incl_halter","triceps_testa","triceps_cabeca","lateral_cabo"], pressao:[]
 };
-const PREF_IDOSO = {afundo:["leg_press","extensora"],stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["supino_guiado","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
+const PREF_IDOSO = {afundo:["leg_press","extensora"],stiff:["flexora","abdutora"],agachamento_guiado:["leg_press","extensora"],elevacao_pelvica:["abdutora","leg_press_alto"],remada_unilateral:["remada_baixa","puxada_triangulo"],supino_halter:["crucifixo_voador","crucifixo_cabo"],supino_incl_halter:["crucifixo_cabo","crucifixo_voador"],triceps_testa:["triceps_corda","triceps_v"],abd_reverso:["prancha"]};
 function gerarPlano(p){
   const idoso=(+p.idade||0)>=60, ini=p.nivel==="ini", lim=p.lim||[], dias=+p.dias||4;
   if(dias===4 && !ini && !idoso && !lim.length && p.objetivo!=="saude") return null;   // = protocolo IRON 28 v1.2 aprovado
@@ -508,10 +510,14 @@ function relatorio(dias){
   return {ses,tMed,freq:ses.length/span*7,porMusc,series,volKg,evo,sob,sono,pesos,card,dias};
 }
 /* ---------- análise de tempo / execução por sessão ---------- */
+/* lista para o histórico: a do dia + qualquer exercício com série feita que não esteja nela (treinos antigos) */
+function exHist(s){ const L=exSess(s), ids=new Set(L.map(e=>e.id));
+  const extra=Object.keys(s.log||{}).filter(id=>!ids.has(id)&&EXS[id]&&(s.log[id].sets||[]).some(z=>z.feito)).map(id=>({id,base:id,series:s.log[id].sets.length,min:0,max:0,desc:0,sobrar:"",par:null}));
+  return [...L,...extra]; }
 function analisaSessao(s){
   const pz=s.pausas||[], out=[]; let prevFim=null, prevDesc=0;
   const desconta=(t0,t1)=>pz.reduce((n,p)=>n+Math.max(0,Math.min(t1,p.fim)-Math.max(t0,p.ini)),0);
-  for(const e of exSess(s)){
+  for(const e of exHist(s)){
     const r=s.log[e.id], lib=EXS[e.id]; if(!r||!lib) continue;
     const fs=(r.sets||[]).filter(z=>z.feito&&z.t); if(!fs.length) continue;
     const aqTs=((s.aq||{})[e.id]||[]).filter(Boolean);
@@ -542,6 +548,8 @@ function sheetSessao(id){
       return `<div class="card stack" style="gap:4px"><div class="row between"><b>${i+1}º ${esc(lib.n)}</b><span class="num small">⏱ ${mmss(x.total)}</span></div>
       <div class="small muted">${x.aqPlan?(x.aq?"🔥 aqueceu":"🔥 aquecimento não marcado"):""}${x.troca!=null?` · 🔧 troca ${mmss(x.troca)}`:""}${dm!=null?` · descanso médio ${mmss(dm)}${x.plan?" (plano "+mmss(x.plan)+")":""}`:""}${sp?` · ${sp.toFixed(1)} s/rep`:""}</div>
       ${x.sets.map(z=>`<div class="small num">S${z.k+1}: <b>${z.reps}${lib.u==="seg"?" s":lib.u==="rep"?" reps":"×"+z.kg}</b>${z.sug?(z.reps>=z.sug.reps&&(z.kg||0)>=(z.sug.kg||0)?" ✅":" · meta "+z.sug.reps+"×"+(z.sug.kg||"")):""}${z.desc!=null?" · desc "+mmss(z.desc):""}${z.corte?` · cortou ${z.corte}s`:""}${z.exec?` · exec ${Math.round(z.exec)}s`:""}${z.spr&&z.spr<2?` <b style="color:var(--red-hi)">⚡ rápido</b>`:""}${z.sob!=null?` · +${z.sob}`:""}</div>`).join("")}</div>`; }).join("")||`<p class="muted">Sem séries registradas.</p>`}
+    ${(()=>{ const L=(s.ex||exOf(s.treino)).filter(e=>!(s.log[e.id]?.sets||[]).some(z=>z.feito)); return L.length?`<div class="cue bad"><b>!</b><span>Não feito: ${L.map(e=>esc(EXS[e.id].n)+(s.log[e.id]?.pulou?" ("+esc(s.log[e.id].pulou)+")":"")).join(", ")}</span></div>`:""; })()}
+    ${s.status!=="ativa"&&s.id!==S.ativa?`<button class="btn btn-ghost" data-act="editSess" data-id="${s.id}">✏️ Corrigir cargas ou repetições</button>`:""}
     <div class="small muted">Tempos de execução aparecem quando você usa "▶ Começar série". Sem isso, o app estima.</div></div>`);
 }
 function sheetRelatorio(dias){
@@ -601,8 +609,8 @@ function sheetRelatorio(dias){
 }
 
 /* ===================== AJUSTAR SEMANA (plano temporário, por regras) ===================== */
-const FULL2 = {A:{nome:"Corpo todo 1",foco:"Pernas, peito e costas",ex:[["agachamento_guiado",3,6,10,150,"1–2"],["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["stiff",2,8,12,120,"1–2"],["lateral_cabo",2,12,20,60,"0–1"],["rosca_w",2,10,15,0,"0–1","X1"],["triceps_v",2,10,15,60,"0–1","X1"]]},
-  B:{nome:"Corpo todo 2",foco:"Pernas, costas e peito",ex:[["leg_press",3,10,15,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["flexora",2,10,15,90,"0–1"],["face_pull",2,12,15,60,"0–1"],["panturrilha_lp",2,10,15,60,"0–1"],["prancha",2,30,45,60,"—"]]}};
+const FULL2 = {A:{nome:"Corpo todo 1",foco:"Pernas, peito e costas",ex:[["agachamento_guiado",3,6,10,150,"1–2"],["supino_halter",3,8,12,120,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["stiff",2,8,12,120,"1–2"],["lateral_cabo",2,12,20,60,"0–1"],["rosca_w",2,10,15,0,"0–1","X1"],["triceps_v",2,10,15,60,"0–1","X1"]]},
+  B:{nome:"Corpo todo 2",foco:"Pernas, costas e peito",ex:[["leg_press",3,10,15,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["supino_incl_halter",3,8,12,120,"1–2"],["flexora",2,10,15,90,"0–1"],["face_pull",2,12,15,60,"0–1"],["panturrilha_lp",2,10,15,60,"0–1"],["prancha",2,30,45,60,"—"]]}};
 const estMin = T => Math.round(6 + T.ex.reduce((m,a)=>m + a[1]*(0.8+(a[4]||40)/60) + 1, 0));
 function cortarTempo(T, alvo){
   const acess = i => i>=3 || T.ex[i][5]!=="1–2";
@@ -928,7 +936,7 @@ function sugerirEmpurrar(a,base,velho){
   const lista=exSess(a); if(lista.some(e=>ehEmpurrarPeito(e.id))) return;
   const alvo=lista.find(e=>ehCrucifixo(e.id) && e.base!==base && !(a.log[e.id]?.sets||[]).some(x=>x.feito));
   if(!alvo) return;
-  const ids=new Set([...lista.map(e=>e.id),velho]), sup=["supino_guiado","supino_incl_guiado","supino_halter"].find(x=>!ids.has(x)&&EXS[x]); if(!sup) return;
+  const ids=new Set([...lista.map(e=>e.id),velho]), sup=["supino_halter","supino_incl_halter"].find(x=>!ids.has(x)&&EXS[x]); if(!sup) return;
   confirmar("Treino ficou sem empurrar",`Hoje você trocou o supino por um crucifixo, então o peito está fazendo só crucifixo. Os dois trabalham o peito, mas o supino também puxa mais carga e usa tríceps e ombro da frente. Quer fazer <b>${esc(EXS[sup].n)}</b> no lugar de <b>${esc(EXS[alvo.id].n)}</b>? Vale só para hoje.`,
     `<button class="btn" data-act="trocaHoje" data-base="${alvo.base}" data-v="${sup}">Sim, trocar só hoje</button>`);
 }
@@ -940,7 +948,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "3.8";
+const APP_VERSAO = "3.9";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -948,7 +956,7 @@ let _tinhaDados=false;
 try{ const raw = localStorage.getItem(KEY); if(raw){ S = Object.assign(blank(), JSON.parse(raw)); _tinhaDados=true; } }catch(e){}
 function aposCarregar(){ S.trocas=S.trocas||{}; S.cardio=S.cardio||[]; if(_tinhaDados && S.planoOriginal===undefined){ S.planoOriginal=S.plano??null; S._planoAplicado=true; } if(S.perfil===undefined && _tinhaDados) S.perfil={...PERFIL_PADRAO};
   try{ const h=location.hash; if(h.startsWith("#perfil=")){ const p=JSON.parse(decodeURIComponent(escape(atob(h.slice(8))))); S.perfil={...PERFIL_PADRAO,...(S.perfil||{}),...p}; S.trocas=S.trocas||{}; history.replaceState(null,"",location.pathname+location.search); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} } }catch(e){} PROTOCOLO=S.plano||PROTO_BASE; if(!PROTOCOLO.sequencia.includes(S.primeiro)) S.primeiro=PROTOCOLO.primeiro; if(semAtiva()) PROTOCOLO=S.semana.plano;
-  migrarSupinoC(); migrarAfundoD(); }
+  migrarSupinoC(); migrarAfundoD(); migrarSupinoBanco(); }
 /* v3.5: o treino C trocou o supino com halteres pelo supino na barra guiada */
 function migrarSupinoC(){
   if(S.plano || S._migSupC) return; S._migSupC=1;
@@ -956,6 +964,22 @@ function migrarSupinoC(){
   if(a && a.treino==="C" && !a.ex){ const tr=S.trocas||{}; a.ex=PROTO_BASE.treinos.C.ex.map(x=>{ const b=x[0]==="supino_guiado"?"supino_halter":x[0]; return {id:tr[b]||b,base:b,series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null}; }); }
   if(a && a.treino==="C" && /^crucifixo/.test((S.trocas||{}).supino_halter||"")) setTimeout(()=>{ if(ativa()===a) sugerirEmpurrar(a,"supino_halter","supino_halter"); },1500);
   if(S.trocas&&S.trocas.supino_halter){ delete S.trocas.supino_halter; if(S.trocaMotivo) delete S.trocaMotivo.supino_halter; }
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+}
+/* v3.9: supinos na Smith viram supinos no banco com halteres; treino A sem dupla; elevação lateral com 1:00 de descanso */
+function migrarSupinoBanco(){
+  if(S._migBanco) return; S._migBanco=1;
+  const novo={supino_guiado:"supino_halter",supino_incl_guiado:"supino_incl_halter"};
+  const a=ativa();   // treino em andamento: congela a lista de hoje até terminar
+  if(a && !a.ex && (a.treino==="A"||a.treino==="C") && !S.plano){ const tr=S.trocas||{}, V={A:[["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,0,"0–1","A6"],["rosca_w",3,10,15,75,"0–1","A6"]]};
+    const L=V[a.treino]||PROTO_BASE.treinos.C.ex.map(x=>x[0]==="supino_halter"?["supino_guiado",...x.slice(1)]:x);
+    a.ex=L.map(x=>({id:tr[x[0]]||x[0],base:x[0],series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null})); }
+  if(!S.plano) S.sessoes.forEach(z=>{ if(z!==a && !z.ex && (z.treino==="A"||z.treino==="C")){ const tr=S.trocas||{}, L=z.treino==="A"?[["supino_guiado",3,6,10,150,"1–2"],["puxada_aberta",3,8,12,120,"1–2"],["supino_incl_guiado",3,8,12,120,"1–2"],["remada_baixa",3,8,12,120,"1–2"],["lateral_cabo",3,12,20,60,"0–1"],["triceps_v",3,10,15,0,"0–1","A6"],["rosca_w",3,10,15,75,"0–1","A6"]]:PROTO_BASE.treinos.C.ex.map(x=>x[0]==="supino_halter"?["supino_guiado",...x.slice(1)]:x);
+    z.ex=L.map(x=>({id:tr[x[0]]||x[0],base:x[0],series:x[1],min:x[2],max:x[3],desc:x[4],sobrar:x[5],par:x[6]||null})); } });
+  const troca=pl=>{ if(!pl||!pl.treinos) return; Object.values(pl.treinos).forEach(T=>T.ex.forEach(x=>{ if(novo[x[0]]){ x[0]=novo[x[0]]; if(x[2]<8){ x[2]=8; x[3]=12; x[4]=120; } } if(x[0]==="lateral_cabo"&&!x[4]&&!x[6]) x[4]=60; })); };
+  troca(S.plano); troca(S.planoOriginal); troca(S.planoAnterior&&S.planoAnterior.plano); troca(S.semana&&S.semana.plano);
+  if(S.trocas){ Object.keys(S.trocas).forEach(k=>{ if(novo[k]||novo[S.trocas[k]]){ delete S.trocas[k]; if(S.trocaMotivo) delete S.trocaMotivo[k]; } }); }
+  if(S.descPref && S.descPref.lateral_cabo===0) delete S.descPref.lateral_cabo;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
 }
 /* v3.7: o treino D trocou a elevação pélvica pelo afundo estático com halteres */
@@ -980,7 +1004,12 @@ const dataBR = ts => new Date(ts).toLocaleDateString("pt-BR",{day:"2-digit",mont
 const horaBR = ts => new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 const durTxt = ms => { const m=Math.round(ms/60000); return m>=60? Math.floor(m/60)+"h"+String(m%60).padStart(2,"0") : m+" min"; };
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const exOf = t => (PROTOCOLO.treinos[t]||PROTO_BASE.treinos[t]).ex.map(a => ({id:(S.trocas||{})[a[0]]||a[0],base:a[0],series:a[1],min:a[2],max:a[3],desc:a[4],sobrar:a[5],par:a[6]||null}));
+const exOf = t => { const L=(PROTOCOLO.treinos[t]||PROTO_BASE.treinos[t]).ex, usados=new Set(L.map(a=>a[0]));
+  const pares=L.map(a=>a[6]).filter(Boolean), temPar=p=>p&&pares.filter(x=>x===p).length>1;
+  return L.map(a => { const tr=(S.trocas||{})[a[0]]; let id=a[0];
+    if(tr && !usados.has(tr)){ id=tr; usados.add(tr); }   // troca que repetiria um exercício deste treino não vale aqui (ex.: crucifixo 2x no C)
+    const par=temPar(a[6])?a[6]:null;
+    return {id,base:a[0],series:a[1],min:a[2],max:a[3],desc:(a[4]||par)?a[4]:60,sobrar:a[5],par}; }); };
 const parNome = (t, e) => { if(!e.par) return null; const o = exOf(t).find(x => x.par===e.par && x.id!==e.id); return o? EXS[o.id].n : null; };
 
 function semAtiva(){ return !!(S.semana && Date.now()>=S.semana.inicio && Date.now()<S.semana.fim); }
@@ -1072,7 +1101,7 @@ function vInicio(){
     ${S.sessoes.some(s=>s.status==="feito") && (!S.ultimoBackup || Date.now()-S.ultimoBackup>3*864e5) ? `<button class="card li" style="border-color:var(--red)" data-go="perfil"><div class="badge red">💾</div><div class="grow"><b>Faça um backup</b><div class="small muted">${S.ultimoBackup?"Último há "+Math.floor((Date.now()-S.ultimoBackup)/864e5)+" dias":"Você ainda não fez nenhum"}</div></div></button>`:""}
     <div class="grid2">
       <div class="card stat"><div class="lbl">Ciclo de 28 dias</div>${dc?`<div class="v num" style="margin-top:6px">${dc.dia}<small>/28</small></div><div class="bar"><i style="width:${dc.dia/28*100}%"></i></div><div class="small muted" style="margin-top:6px">Ciclo ${dc.ciclo}</div>`:`<div class="v" style="margin-top:6px">—</div><div class="small muted" style="margin-top:6px">Começa no 1º treino</div>`}</div>
-      <div class="card stat"><div class="lbl">Último treino</div>${ult?`<div class="v" style="margin-top:6px">${ult.treino}<small> ${dataBR(ult.inicio)}</small></div><div class="small muted num" style="margin-top:6px">${durTxt(ult.fim-ult.inicio)} · ${contaSeries(ult)} séries</div>`:`<div class="v" style="margin-top:6px">—</div><div class="small muted" style="margin-top:6px">Nenhum ainda</div>`}</div>
+      <div class="card stat" ${ult?`role="button" data-act="sessao" data-id="${ult.id}" style="cursor:pointer"`:""}><div class="lbl">Último treino</div>${ult?`<div class="v" style="margin-top:6px">${ult.treino}<small> ${dataBR(ult.inicio)}</small></div><div class="small muted num" style="margin-top:6px">${durTxt(ult.fim-ult.inicio)} · ${contaSeries(ult)} séries</div><div class="small" style="margin-top:4px;color:var(--red-hi)">ver o que fiz ›</div>`:`<div class="v" style="margin-top:6px">—</div><div class="small muted" style="margin-top:6px">Nenhum ainda</div>`}</div>
     </div>
     <div class="card">
       <div class="row between"><h3>Os 4 treinos</h3><span class="small muted">faltou? continua igual</span></div>
@@ -1115,7 +1144,7 @@ function previaTreino(){
   const lista=Object.keys(PROTOCOLO.treinos), t=lista.includes(S.prevT)?S.prevT:proximo(), T=PROTOCOLO.treinos[t], E=exOf(t);
   const ser=E.reduce((n,e)=>n+e.series,0), min=estMin({ex:E.map(tup)});
   const itens=E.map((e,i)=>{ const x=EXS[e.id], un=x.u==="seg"?" s":" reps", par=e.par&&E.filter(o=>o.par===e.par).length>1;
-    return `<button class="li" data-act="lib" data-ex="${e.id}"><div class="thumb" style="width:44px;height:52px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(e.id)}</div><div class="grow"><div class="ellip"><b>${i+1}º · ${esc(x.n)}</b></div><div class="small muted">${e.series} séries × ${e.min}–${e.max}${un} · ${esc(x.m)}${par?` · <span class="dupla ${papelDupla(E,e)}" style="margin-left:0">DUPLA ${papelDupla(E,e)}</span>`:""}</div></div></button>`; }).join("");
+    return `<button class="li" data-act="lib" data-ex="${e.id}"><div class="thumb" style="width:44px;height:52px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(e.id)}</div><div class="grow"><div class="ellip"><b>${i+1}º · ${esc(x.n)}</b></div><div class="small muted">${e.series} séries × ${e.min}–${e.max}${un} · ${esc(x.m)}${par?` · <span class="dupla ${papelDupla(E,e)}" style="margin-left:0">🔁 DUPLA ${papelDupla(E,e)==="A"?"1/2":"2/2"}</span>`:""}</div></div></button>`; }).join("");
   return `<div class="lbl" style="margin:14px 2px 0">👀 Ver o treino antes (não conta tempo)</div>
     <div class="seg">${lista.map(x=>`<button class="${x===t?"on":""}" data-act="prevT" data-t="${x}">${x}</button>`).join("")}</div>
     <div class="card stack" style="gap:6px"><div><b>Treino ${t} · ${esc(T.nome)}</b>${t==="E"?' <span class="muted small">(extra opcional)</span>':""}</div>
@@ -1199,9 +1228,17 @@ function sheetCrono(id,k){
     if(sec>=c.min&&!c.b1){ c.b1=true; bip(); } if(sec>=c.max&&!c.b2){ c.b2=true; bip(); }
   },200);
 }
+/* aparelho ocupado: o exercício (e o par dele) vai para o fim da lista de hoje, sem sumir */
+function moverFim(a,id){
+  const l=exSess(a).map(e=>({...e})), e=l.find(x=>x.id===id); if(!e) return false;
+  const grupo=e.par?l.filter(x=>x.par===e.par):[e], resto=l.filter(x=>!grupo.includes(x));
+  if(!resto.some(x=>!exConcluido(a,x))){ toast("Ele é o último que falta: espere liberar ou use 🔄 Trocar"); return false; }
+  a.ex=[...resto,...grupo]; const r=logEx(a,id); r.ocupado=(r.ocupado||0)+1;
+  grupo.forEach(x=>{ S.abertos[a.id+x.id]=false; }); return true;
+}
 function exConcluido(a,e){ const r=a.log[e.id]; return r && (r.pulou || r.sets.filter(x=>x.feito).length>=e.series); }
 function semCargaEx(lib){ return lib.u==="rep"||lib.u==="seg"; }
-/* dupla: o 1º do par é A, o 2º é B */
+/* dupla: o 1º do par é A (mostra "1/2"), o 2º é B ("2/2") */
 function papelDupla(lista,e){ if(!e.par) return null; const g=lista.filter(x=>x.par===e.par); return g.length>1?(g[0].id===e.id?"A":"B"):null; }
 function cardEx(a,e,i,cur,papel){
   const lib = EXS[e.id], r = a.log[e.id] || {sets:[]}, done = exConcluido(a,e);
@@ -1226,19 +1263,19 @@ function cardEx(a,e,i,cur,papel){
   return `<section class="ex ${done?"done":""} ${cur&&!done?"cur":""} ${papel==="B"?"dB":""}">
     <button class="ex-h" data-act="toggle" data-id="${a.id+e.id}">
       <div class="badge ${done?"green":cur?"red":""}">${done?"✓":(i+1)+"º"}</div>
-      <div class="grow"><div class="nm">${esc(lib.n)}${papel?`<span class="dupla ${papel}">DUPLA ${papel}</span>`:""}${cur&&!done?'<span class="agora">● fazendo agora</span>':""}${r.pulou?' <span class="pill">pulado</span>':""}</div>
-      <div class="rx num">${e.series} × ${e.min}–${e.max}${lib.lado?" cada lado":""} · ⏱ ${descDe(e)?mmss(descDe(e)):"sem pausa"}${lib.lk?` · <b style="color:var(--steel-hi)">carga: kg de cada lado</b>`:""}</div></div>
+      <div class="grow"><div class="nm">${esc(lib.n)}${papel?`<span class="dupla ${papel}">🔁 DUPLA ${papel==="A"?"1/2":"2/2"}</span>`:""}${cur&&!done?'<span class="agora">● fazendo agora</span>':""}${r.pulou?' <span class="pill">pulado</span>':""}${r.ocupado&&!done?' <span class="pill">⏳ estava ocupado</span>':""}</div>
+      <div class="rx num">${e.series} × ${e.min}–${e.max}${lib.lado?" cada lado":""} · ⏱ ${descDe(e)?mmss(descDe(e)):(e.par?"sem descanso · vá direto ao 2º":"sem pausa")}${lib.lk?` · <b style="color:var(--steel-hi)">carga: kg de cada lado</b>`:""}</div></div>
     </button>
     ${aberto?`<div class="ex-b">
       <button class="media" data-act="lib" data-ex="${e.id}"><div class="thumb" style="overflow:hidden">${animThumb(e.id)}</div><div class="grow small"><b>Ver execução 🟢🔴</b><div class="muted">${esc(lib.m)} · ${esc(lib.e)}</div></div></button>
-      ${par?`<div class="tip" style="margin-bottom:10px">🔁 Dupla com <b>${esc(par)}</b></div>`:""}
+      ${par?`<div class="tip" style="margin-bottom:10px">${papel==="A"?`🔁 <b>Dupla 1/2:</b> faça 1 série deste e vá <b>direto</b> para <b>${esc(par)}</b>, sem descanso. Descanse só depois do 2º.`:`🔁 <b>Dupla 2/2:</b> faça logo depois de 1 série de <b>${esc(par)}</b>. Agora sim descanse ${mmss(descDe(e))} e repita os dois.`}</div>`:""}
       ${e.sobrar!=="—"?`<div class="stop">${reservaVis(e.sobrar)}<div><b>Pare quando ainda aguentar ${e.sobrar==="0"?"0 (até o limite)":"+"+e.sobrar.replace("–"," a +")}</b><span>repetições · é só um lembrete, não precisa tocar</span></div></div>`:""}
       ${!prev&&!semCargaEx(lib)?`<div class="tip" style="margin-bottom:10px">✍️ <b>1º treino: escolha sua carga.</b> Toque no campo e digite. Use um peso que dê as repetições com boa execução.</div>`:""}
       ${!done && !(r.sets||[]).some(x=>x.feito) ? (r.ini?`<div class="small muted" style="margin-bottom:8px">⏱ Começou às ${horaBR(r.ini)}</div>`:`<button class="btn btn-ghost" style="min-height:44px;font-size:15px;margin-bottom:10px" data-act="exIni" data-ex="${e.id}">▶ Começar este exercício <span class="small muted">(aparelho pronto)</span></button>`) : ""}
       ${blocoAquec(a,e,i)}
       <table class="sets"><thead><tr><th></th><th>Anterior</th><th>${repsL}</th>${lib.u==="rep"||lib.u==="seg"?"<th></th>":`<th>${lib.u==="placa"?"Placa":lib.u==="kg/halter"?"kg/halter":lib.lk?"kg/lado":"kg"}</th>`}<th></th></tr></thead><tbody>${rows}</tbody></table>
       ${e.id!==e.base?`<div class="tip" style="margin-top:10px">🔄 No lugar de <b>${esc(EXS[e.base].n)}</b> <button class="pill" data-act="trocaSel" data-base="${e.base}" data-v="${e.base}">Desfazer</button></div>`:""}
-      <div class="links"><button data-act="trocar" data-base="${e.base}" data-t="${a.treino}">🔄 Trocar</button>${r.pulou?`<button data-act="despular" data-ex="${e.id}">Desfazer pulo</button>`:`<button data-act="pular" data-ex="${e.id}">Pular exercício</button>`}</div>
+      <div class="links"><button data-act="trocar" data-base="${e.base}" data-t="${a.treino}">🔄 Trocar</button>${r.pulou?`<button data-act="despular" data-ex="${e.id}">Desfazer pulo</button>`:`<button data-act="pular" data-ex="${e.id}">⏭ Pular exercício</button>`}</div>
     </div>`:""}
   </section>`;
 }
@@ -1250,7 +1287,7 @@ const semAc = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase
 const grupoDe = id => GRUPO_M[EXS[id].m] || "Outros";
 function itemLib(id,tag,num){ const x=EXS[id]; return `<button class="li" data-act="lib" data-ex="${id}"><div class="thumb" style="width:48px;height:56px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex:none;overflow:hidden">${animThumb(id)}</div><div class="grow"><div class="ellip"><b>${num?num+"º · ":""}${esc(x.n)}</b></div><div class="small muted">${esc(x.m)} · ${esc(x.e)}</div>${tag?`<div class="small" style="color:var(--green)">${esc(tag)}</div>`:""}</div></button>`; }
 /* exercícios que só aparecem na Biblioteca se estiverem no plano atual (ex.: elevação pélvica saiu do treino D na v3.7) */
-const SO_NO_PLANO = ["elevacao_pelvica"];
+const SO_NO_PLANO = ["elevacao_pelvica","supino_guiado","supino_incl_guiado"];   // v3.9: supinos na Smith saíram (agora no banco)
 const libIds = () => { const no=new Set(Object.values(PROTOCOLO.treinos||{}).flatMap(t=>t.ex.map(x=>x[0]))); return Object.keys(EXS).filter(id=>!SO_NO_PLANO.includes(id)||no.has(id)); };
 function listaLib(){
   const f=S.libFil||"Todos", ord=S.libOrd||"treino", q=semAc(window._libQ||"").trim();
@@ -1500,9 +1537,11 @@ function marcaSerie(id,k,ov){
 
 function finalizar(){
   const a=ativa(); if(!a) return;
-  const exs=exSess(a), done=exs.filter(e=>exConcluido(a,e)).length;
-  if(done===exs.length) return fechaSessao("feito");
-  confirmar("Encerrar o treino todo?", `Você fez ${done} de ${exs.length} exercícios. Para passar ao próximo exercício, não precisa encerrar: é só seguir a lista.`,
+  const exs=exSess(a), falta=exs.filter(e=>!exConcluido(a,e)||a.log[e.id]?.pulou), done=exs.length-falta.length;
+  if(!falta.length) return fechaSessao("feito");
+  const fz=e=>(a.log[e.id]?.sets||[]).filter(x=>x.feito).length;
+  confirmar("Encerrar o treino todo?", `Você fez ${done} de ${exs.length} exercícios. Para passar ao próximo exercício, não precisa encerrar: é só seguir a lista.
+    <div class="cue bad" style="margin-top:10px"><b>!</b><span>⚠️ <strong>Ficou sem fazer:</strong><br>${falta.map(e=>`• ${esc(EXS[e.id].n)} <span class="small">(${fz(e)}/${e.series} séries${a.log[e.id]?.pulou?" · pulado":""})</span>`).join("<br>")}</span></div>`,
     `<button class="btn btn-green" data-act="fechar">↩ Continuar treinando</button>
      <button class="btn btn-ghost" data-act="fim" data-v="feito">Encerrar e contar como feito</button>
      <button class="btn btn-ghost" data-act="fim" data-v="parcial">Encerrar sem contar (repetir ${a.treino} depois)</button>`);
@@ -1550,7 +1589,7 @@ function retomar(id){
   s.status="andamento"; s.fim=null; S.ativa=s.id; save(); go("treino"); toast("Treino retomado 💪");
 }
 function fechaSessao(status){
-  const a=ativa(); a.fim=Date.now(); a.status=status; S.ativa=null; S.timer=null; save(); closeSheet();
+  const a=ativa(); a.fim=Date.now(); a.status=status; if(!a.ex) a.ex=exSess(a).map(e=>({...e})); S.ativa=null;   // guarda a lista do dia: mudanças futuras no protocolo não alteram o histórico S.timer=null; save(); closeSheet();
   try{ wake?.release(); }catch(e){}
   toast(status==="feito"? `Treino ${a.treino} concluído 💪` : "Salvo. A sequência não avançou.");
   go("inicio");
@@ -1796,6 +1835,14 @@ const SIDE_DEF = {
     hl:["trU"], gl:["C"], bm:["tr"], bg:["S"],
     eq:(J,h)=>h.poly([[J.H[0]+6,J.H[1]+10],J.S.map((x,i)=>x+(i?14:4)),J.S.map((x,i)=>x+(i?4:-10)),[J.H[0]+8,J.H[1]]],"#2f3036")+h.rect(J.H[0]-24,J.H[1]+6,40,8,"#2f3036")+h.rect(J.H[0]-6,J.H[1]+14,6,236-J.H[1]-14)+h.rail(82),
     fr:(J,h)=>h.plate(J.W,14)
+  },
+  supino_incl_halter:{
+    a:{H:[122,176],tr:238,A:[162,226],W:[82,84],eb:1},
+    b:{W:[82,128]},
+    ba:{tr:210,W:[98,58]}, bb:{W:[98,102]},
+    hl:["trU"], gl:["C"], bm:["tr"], bg:["S"],
+    eq:(J,h)=>h.poly([[J.H[0]+6,J.H[1]+10],J.S.map((x,i)=>x+(i?14:4)),J.S.map((x,i)=>x+(i?4:-10)),[J.H[0]+8,J.H[1]]],"#2f3036")+h.rect(J.H[0]-24,J.H[1]+6,40,8,"#2f3036")+h.rect(J.H[0]-6,J.H[1]+14,6,236-J.H[1]-14),
+    fr:(J,h)=>h.db(J.W,true)
   },
   puxada:{
     a:{H:[86,182],tr:186,th:90,sh:0,W:[98,42],eb:-1},
@@ -2059,8 +2106,9 @@ document.addEventListener("click",ev=>{
       if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||k>=P.L.length-1; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1":"Agora: Aquecimento "+(k+2)}); }
       save(); render(); break; }
     case "sob": logEx(a,d.ex).sets[+d.k].sob=d.v; save(); render(); break;
-    case "pular": confirmar("Pular exercício?","Por quê? Fica registrado no histórico.",["Aparelho ocupado","Dor ou desconforto","Sem tempo","Outro"].map(m=>`<button class="btn btn-ghost" data-act="pularMotivo" data-ex="${d.ex}" data-v="${m}">${m}</button>`).join("")); break;
-    case "pularMotivo": logEx(a,d.ex).pulou=d.v; save(); closeSheet(); if(d.v==="Dor ou desconforto") toast("Dor forte ou estranha: pare e procure avaliação."); render(); break;
+    case "pular": confirmar("Pular exercício?","Por quê?",`<button class="btn btn-green" data-act="pularMotivo" data-ex="${d.ex}" data-v="Aparelho ocupado">⏳ Aparelho ocupado <span class="small">· volta no fim do treino</span></button>`+["Dor ou desconforto","Sem tempo","Outro"].map(m=>`<button class="btn btn-ghost" data-act="pularMotivo" data-ex="${d.ex}" data-v="${m}">${m} <span class="small muted">· não faz hoje</span></button>`).join("")); break;
+    case "pularMotivo": if(d.v==="Aparelho ocupado"){ closeSheet(); if(moverFim(a,d.ex)){ save(); toast("⏳ Foi para o fim do treino"); } render(); break; }
+      logEx(a,d.ex).pulou=d.v; save(); closeSheet(); if(d.v==="Dor ou desconforto") toast("Dor forte ou estranha: pare e procure avaliação."); render(); break;
     case "despular": logEx(a,d.ex).pulou=null; save(); render(); break;
     case "finalizar": finalizar(); break;
     case "retomar": retomar(d.id); break;
@@ -2100,7 +2148,7 @@ document.addEventListener("click",ev=>{
     case "criador": { const v=($("#criIn").value||"").trim().replace(/^@/,""); S.criador=v||"pedrolotz"; save(); toast("Criador salvo"); break; }
     case "sessao": sheetSessao(d.id); break;
     case "editSess": { const s=S.sessoes.find(z=>z.id===d.id); if(!s) break;
-      const linhas = (s.ex||exOf(s.treino)).filter(e=>s.log[e.id]?.sets?.some(z=>z.feito)).map(e=>`<div class="stack" style="gap:6px"><b>${esc(EXS[e.id].n)}</b>${s.log[e.id].sets.map((z,k)=>z.feito?`<div class="row"><span class="num" style="width:22px;font-family:var(--f-display);font-weight:800;color:var(--steel)">${k+1}</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="decimal" data-ed="${s.id}|${e.id}|${k}|kg" value="${z.kg}" aria-label="Carga"><span class="muted">×</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="numeric" data-ed="${s.id}|${e.id}|${k}|reps" value="${z.reps}" aria-label="Repetições"><button class="chk" data-act="delSerie" data-k="${s.id}|${e.id}|${k}" aria-label="Apagar série">🗑</button></div>`:"").join("")}</div>`).join("");
+      const linhas = exHist(s).filter(e=>s.log[e.id]?.sets?.some(z=>z.feito)).map(e=>`<div class="stack" style="gap:6px"><b>${esc(EXS[e.id].n)}</b>${s.log[e.id].sets.map((z,k)=>z.feito?`<div class="row"><span class="num" style="width:22px;font-family:var(--f-display);font-weight:800;color:var(--steel)">${k+1}</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="decimal" data-ed="${s.id}|${e.id}|${k}|kg" value="${z.kg}" aria-label="Carga"><span class="muted">×</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="numeric" data-ed="${s.id}|${e.id}|${k}|reps" value="${z.reps}" aria-label="Repetições"><button class="chk" data-act="delSerie" data-k="${s.id}|${e.id}|${k}" aria-label="Apagar série">🗑</button></div>`:"").join("")}</div>`).join("");
       openSheet(`<div class="stack"><div class="row between"><h2>Corrigir treino ${s.treino}</h2><button class="pill" data-act="fechar">Fechar</button></div><div class="small muted">${DSEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)} · as mudanças salvam sozinhas</div><button class="btn btn-ghost" data-act="sessao" data-id="${s.id}">📊 Ver análise deste treino</button>${linhas||'<p class="muted">Nenhuma série registrada.</p>'}</div>`); break; }
     case "delSerie": { const [sid,ex,k]=d.k.split("|"); const s=S.sessoes.find(z=>z.id===sid); if(s){ s.log[ex].sets[+k].feito=false; save(); toast("Série apagada"); closeSheet(); render(); } break; }
     case "verTreino": { const t=d.t, T=PROTOCOLO.treinos[t], exs=exOf(t), a=ativa(), nx=proximo();
