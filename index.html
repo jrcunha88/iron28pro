@@ -1282,8 +1282,7 @@ function cardEx(a,e,i,cur,papel){
       ${par?`<div class="tip" style="margin-bottom:10px">${papel==="A"?`🔁 <b>Dupla 1/2:</b> faça 1 série deste e vá <b>direto</b> para <b>${esc(par)}</b>, sem descanso. Descanse só depois do 2º.`:`🔁 <b>Dupla 2/2:</b> faça logo depois de 1 série de <b>${esc(par)}</b>. Agora sim descanse ${mmss(descDe(e))} e repita os dois.`}</div>`:""}
       ${e.sobrar!=="—"?`<div class="stop">${reservaVis(e.sobrar)}<div><b>Pare quando ainda aguentar ${e.sobrar==="0"?"0 (até o limite)":"+"+e.sobrar.replace("–"," a +")}</b><span>repetições · é só um lembrete, não precisa tocar</span></div></div>`:""}
       ${!prev&&!semCargaEx(lib)?`<div class="tip" style="margin-bottom:10px">✍️ <b>1º treino: escolha sua carga.</b> Toque no campo e digite. Use um peso que dê as repetições com boa execução.</div>`:""}
-      ${!done && !(r.sets||[]).some(x=>x.feito) && !(S.timer&&!r.ini) ? (r.ini?`<div class="small muted" style="margin-bottom:8px">⏱ Começou às ${horaBR(r.ini)}</div>`:`<button class="btn btn-ghost" style="min-height:44px;font-size:15px;margin-bottom:10px" data-act="exIni" data-ex="${e.id}">▶ Começar este exercício <span class="small muted">(aparelho pronto)</span></button>`) : ""}
-      ${blocoAquec(a,e,i)}
+            ${blocoAquec(a,e,i)}
       <table class="sets"><thead><tr><th></th><th>Anterior</th><th>${repsL}</th>${lib.u==="rep"||lib.u==="seg"?"<th></th>":`<th>${lib.u==="placa"?"Placa":lib.u==="kg/halter"?"kg/halter":lib.lk?"kg/lado":"kg"}</th>`}<th></th></tr></thead><tbody>${rows}</tbody></table>
       ${e.id!==e.base?`<div class="tip" style="margin-top:10px">🔄 No lugar de <b>${esc(EXS[e.base].n)}</b> <button class="pill" data-act="trocaSel" data-base="${e.base}" data-v="${e.base}">Desfazer</button></div>`:""}
       <div class="links"><button data-act="trocar" data-base="${e.base}" data-t="${a.treino}">🔄 Trocar</button>${r.pulou?`<button data-act="despular" data-ex="${e.id}">Desfazer pulo</button>`:`<button data-act="pular" data-ex="${e.id}">⏭ Pular exercício</button>`}</div>
@@ -1635,7 +1634,7 @@ function renderTimer(){
     <div style="text-align:center"><div class="t num">${over?"+"+mmss(-rest):mmss(rest)}</div>${over?`<div class="small" style="color:var(--green);margin-top:-4px">além do descanso</div>`:""}</div>
     <div class="grow small"><div class="lbl" style="color:${over?"var(--green)":"var(--steel-hi)"}">${titulo}</div><div class="ellip muted">${sub}</div>${t.id&&t.tipo!=="aq"&&t.total!==t.base?`<button class="pill" style="margin-top:4px" data-act="salvaDesc">💾 Usar ${mmss(t.total)} sempre</button>`:""}</div>
     ${over?"":`<button class="tb" data-act="menos15" aria-label="Menos 15 segundos">−15s</button><button class="tb" data-act="mais15" aria-label="Mais 15 segundos">+15s</button>`}
-    ${t.prox?(t.proxId?`<button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" data-act="timerProx">▶ Começar</button>`:`<button class="tb" data-act="timerFecha">Fechar</button>`):`<button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" data-act="timerSerie">${over?"▶ Começar série":"▶ Série"}</button>`}
+    <button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" data-act="${t.prox&&t.proxId?"timerProx":t.prox?"timerFecha":"timerSerie"}">▶ Começar série</button>
   </div></div>`;
   if(over && !t.avisou){ t.avisou=true; t.bipAte=Date.now()+20000; save(); try{navigator.vibrate?.([400,150,400,150,400]);}catch(e){} document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),2500); }
   if(over && t.bipAte && Date.now()<t.bipAte && (!t.ultBip || Date.now()-t.ultBip>1800)){ t.ultBip=Date.now(); bip(); }
