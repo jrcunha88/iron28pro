@@ -966,7 +966,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "4.1";
+const APP_VERSAO = "4.2";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1373,11 +1373,8 @@ function sheetLib(id){
     </div>
     ${(()=>{const b=baseDe(id); return b?`<button class="btn btn-ghost" data-act="trocar" data-base="${b.base}" data-t="${b.t}">🔄 Trocar este exercício no treino</button>`:"";})()}
     <div class="lbl">❓ Tirar dúvida</div>
-    <div class="row" style="gap:8px">
-      <a class="btn btn-ghost" style="flex:1;font-size:16px" data-copy="${esc(perguntaDuvida(x.n))}" href="https://chatgpt.com/?q=${encodeURIComponent(perguntaDuvida(x.n))}" target="_blank" rel="noopener">💬 ChatGPT</a>
-      <a class="btn btn-ghost" style="flex:1;font-size:16px" data-copy="${esc(perguntaDuvida(x.n))}" href="https://claude.ai/new?q=${encodeURIComponent(perguntaDuvida(x.n))}" target="_blank" rel="noopener">✳️ Claude</a>
-    </div>
-    <div class="small muted">A pergunta já vai pronta (e fica copiada). Depois é só mandar a foto, o vídeo ou o áudio.</div>
+    ${historicoEx(id).length?cardVeredito(veredito(id)):""}
+    ${botoesIA(perguntaEx(id))}
     <div class="lbl">Execução correta</div>
     ${x.ok.map(t=>`<div class="cue ok"><b>✓</b><span>${esc(t)}</span></div>`).join("")}
     <div class="lbl">Erros comuns</div>
@@ -1415,6 +1412,9 @@ function vEvolucao(){
   return `<div class="top"><div class="brand">Evolução</div></div>
   <div class="stack">
     <button class="btn btn-red" data-act="relatorio">📊 Ver relatório (28 dias ou tudo)</button>
+    <button class="btn btn-ghost" data-act="duvida">❓ Tirar dúvida do meu treino</button>
+    ${(()=>{ const m=resumoMes(); return `<div class="card row" style="justify-content:space-around;text-align:center;padding:12px 8px"><div><div class="lbl">Treinos em ${MESES[new Date().getMonth()]}</div><div class="num" style="font-family:var(--f-display);font-weight:800;font-size:28px">${m.n}</div></div><div><div class="lbl">Tempo treinando</div><div class="num" style="font-family:var(--f-display);font-weight:800;font-size:28px">${m.n?durTxt(m.ms):"—"}</div></div></div>`; })()}
+    <div class="card"><div class="row between"><h3>🏋️ Evolução por exercício</h3><span class="small muted">toque para ver</span></div><div class="small muted">último treino · comparação com o anterior</div><div class="list" style="margin-top:6px">${listaEvoEx()}</div></div>
     <div class="grid2">
       <div class="card stat"><div class="lbl">Peso (média 7 dias)</div><div class="v num" style="margin-top:6px">${media7??"—"}<small> kg</small></div></div>
       <div class="card stat"><div class="lbl">Sono (média 7 dias)</div>${(()=>{const v=(S.sono||[]).filter(x=>x.t>=Date.now()-7*864e5).map(x=>x.h); return v.length?`<div class="v num" style="margin-top:6px;color:${v.reduce((a,b)=>a+b,0)/v.length>=6?"var(--green)":"var(--red-hi)"}">${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}<small> h</small></div>`:`<div class="v" style="margin-top:6px">—</div><div class="small muted">Anote no Início</div>`;})()}</div>
@@ -1434,7 +1434,6 @@ function vEvolucao(){
     <div class="card"><div class="row between"><h3>Treinos</h3><span class="small muted num">${feitos.length} concluídos</span></div>
       <div class="list" style="margin-top:6px">${feitos.length? feitos.slice(-10).reverse().map(s=>`<div class="li" role="button" tabindex="0" data-act="sessao" data-id="${s.id}" style="cursor:pointer"><div class="badge">${s.treino}</div><div class="grow"><b>${PROTOCOLO.treinos[s.treino].nome}</b><div class="small muted num">${DSEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)} · ${horaBR(s.inicio)}–${horaBR(s.fim)} · ${durTxt(liquidoMs(s))}${(s.pausas||[]).length?" líquido":""}</div></div><div class="num small">${contaSeries(s)} séries ›</div></div>`).join("") : `<p class="muted small">Seus treinos concluídos aparecem aqui, com data, horário e duração.</p>`}</div>
     </div>
-    <div class="card"><h3>Recordes por exercício</h3><div class="small muted">repetições × carga, igual ao que você preenche</div><div class="list" style="margin-top:6px">${recordes()}</div></div>
     <p class="small muted">Fotos de evolução entram na próxima versão.</p>
   </div>`;
 }
@@ -1463,6 +1462,190 @@ function grafico(pts, un){
     <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4.5" fill="#e5262e" stroke="#101010" stroke-width="2"/>
     <text x="${X(x0)}" y="${H-6}" fill="#8a8c92" font-size="11">${dataBR(x0)}</text><text x="${X(x1)}" y="${H-6}" fill="#8a8c92" font-size="11" text-anchor="end">${dataBR(x1)}</text>
   </svg>`;
+}
+
+/* ===== v4.2: Evolução por exercício + Tirar dúvida (tudo calculado no aparelho, sem IA paga) ===== */
+const kgFmt = v => (Math.round((+v||0)*10)/10).toLocaleString("pt-BR");
+const semCargaId = id => { const x=EXS[id]; return !x || x.u==="rep" || x.u==="seg"; };
+/* treinos (feitos ou em andamento) que tiveram este exercício, do mais antigo ao mais novo */
+function serieEx(id){
+  const lib=EXS[id], out=[];
+  for(const s of [...S.sessoes].sort((a,b)=>a.inicio-b.inicio)){
+    const fs=(s.log?.[id]?.sets||[]).filter(z=>z.feito); if(!fs.length) continue;
+    const top = semCargaId(id) ? Math.max(...fs.map(z=>z.reps||0)) : Math.max(...fs.map(z=>+z.kg||0));
+    const reps = fs.reduce((n,z)=>n+(z.reps||0),0);
+    const vol = semCargaId(id) ? reps : fs.reduce((n,z)=>n+(+z.kg||0)*(z.reps||0),0);
+    const alvo = (exSess(s)||[]).find(e=>e.id===id) || null;
+    out.push({s, d:s.inicio, sets:fs, top, reps, vol, alvo});
+  }
+  return out;
+}
+/* faixa de repetições do plano de hoje (ou a do último treino) */
+function alvoEx(id, ult){
+  for(const T of Object.values(PROTOCOLO.treinos||{})) for(const a of T.ex){ const real=rodizioBase(a[0]); if(a[0]===id||real.includes(id)||((S.trocas||{})[a[0]]===id)) return {series:a[1],min:a[2],max:a[3]}; }
+  return ult&&ult.alvo&&ult.alvo.max ? {series:ult.alvo.series,min:ult.alvo.min,max:ult.alvo.max} : null;
+}
+const rodizioBase = id => grupoRod(id) || [id];
+const unCurta = lib => lib.u==="kg/halter"?"kg/halter":lib.u==="rep"?"reps":lib.u==="seg"?"s":("kg"+(lib.lk?"/lado":""));
+const setTxt = (lib,z) => lib.u==="rep"?z.reps+" reps":lib.u==="seg"?z.reps+" s":z.reps+" × "+kgFmt(z.kg);
+/* Resposta offline: "já posso aumentar a carga?" */
+function veredito(id){
+  const lib=EXS[id], H=serieEx(id); if(!H.length) return null;
+  const u=H[H.length-1], al=alvoEx(id,u); const fs=u.sets;
+  const prox = v => lib.inc ? kgFmt(v+lib.inc)+" "+unCurta(lib) : "a próxima placa";
+  if(!al) return {tipo:"manter", ic:"➡️", t:"Repita o último treino", d:"Ainda não sei a meta deste exercício."};
+  if(semCargaId(id)){
+    if(fs.every(z=>z.reps>=al.max)) return {tipo:"subir", ic:"⬆️", t:lib.u==="seg"?"Aumente 5 segundos":"Faça +1 repetição", d:"Bateu o máximo ("+al.max+") em todas as séries."};
+    return {tipo:"manter", ic:"➡️", t:"Mantenha e tente +1", d:"Meta: "+al.min+" a "+al.max+(lib.u==="seg"?" s":" reps")+"."};
+  }
+  if(fs.length < (al.series||1)) return {tipo:"manter", ic:"➡️", t:"Mantenha "+kgFmt(u.top)+" "+unCurta(lib), d:"Faltou série no último treino ("+fs.length+" de "+al.series+"). Complete todas antes de subir."};
+  const sob = fs.map(z=>z.sob==null?null:+z.sob);
+  const todasMax = fs.every(z=>z.reps>=al.max);
+  const quaseComFolga = fs.every((z,k)=>z.reps>=al.max-1 && sob[k]!=null && sob[k]>=2);
+  if(todasMax || quaseComFolga) return {tipo:"subir", ic:"⬆️", t:"Pode subir: "+prox(u.top), d:(todasMax?"Fez "+al.max+" repetições (o máximo) em todas as séries":"Chegou perto do máximo e ainda aguentava +2")+". No próximo, suba a carga e volte para "+al.min+" repetições."};
+  if(fs.some(z=>z.reps<al.min)){
+    const a2=H[H.length-2]; const duas = a2 && a2.top>=u.top && a2.sets.some(z=>z.reps<al.min);
+    return duas ? {tipo:"descer", ic:"⬇️", t:"Baixe um pouco a carga", d:"Duas vezes seguidas abaixo de "+al.min+" repetições. Reduza "+(lib.inc?kgFmt(lib.inc)+" kg":"uma placa")+" e suba de novo com calma."}
+                : {tipo:"segurar", ic:"⏸️", t:"Segure "+kgFmt(u.top)+" "+unCurta(lib), d:"Uma série ficou abaixo de "+al.min+" repetições. Repita a carga antes de subir."};
+  }
+  const falta = fs.reduce((n,z)=>n+Math.max(0,al.max-z.reps),0);
+  return {tipo:"manter", ic:"➡️", t:"Mantenha "+kgFmt(u.top)+" "+unCurta(lib), d:"Busque +1 repetição por série. Faltam "+falta+" repetições para subir a carga (meta: "+al.max+" em todas)."};
+}
+/* comparação do último treino com o anterior */
+function tendencia(id){
+  const H=serieEx(id); if(H.length<2) return {c:"muted", t:"1º registro"};
+  const a=H[H.length-2], b=H[H.length-1], lib=EXS[id];
+  if(b.top>a.top) return {c:"up", t:"▲ +"+kgFmt(b.top-a.top)+" "+(semCargaId(id)?unCurta(lib):"kg")};
+  if(b.top<a.top) return {c:"down", t:"▼ "+kgFmt(b.top-a.top)+" "+(semCargaId(id)?unCurta(lib):"kg")};
+  if(b.reps>a.reps) return {c:"up", t:"▲ +"+(b.reps-a.reps)+" reps"};
+  if(b.reps<a.reps) return {c:"down", t:"▼ "+(b.reps-a.reps)+" reps"};
+  return {c:"muted", t:"= igual"};
+}
+const corT = c => c==="up"?"var(--green)":c==="down"?"var(--red-hi)":"var(--muted)";
+const iniMes = () => { const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),1).getTime(); };
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function resumoMes(){
+  const ses=S.sessoes.filter(s=>s.status==="feito"&&s.inicio>=iniMes());
+  return {n:ses.length, ms:ses.reduce((n,s)=>n+liquidoMs(s),0)};
+}
+function exComHist(){ return Object.keys(EXS).map(id=>({id,H:serieEx(id)})).filter(o=>o.H.length).sort((a,b)=>b.H[b.H.length-1].d-a.H[a.H.length-1].d); }
+function listaEvoEx(){
+  const L=exComHist();
+  if(!L.length) return `<p class="muted small" style="margin:8px 0 0">Aparece depois do primeiro treino. Cada exercício vira um gráfico.</p>`;
+  return L.map(({id,H})=>{ const x=EXS[id], u=H[H.length-1], tr=tendencia(id), v=veredito(id);
+    return `<button class="li" data-act="evoEx" data-ex="${id}"><div class="grow"><div class="ellip"><b>${esc(x.n)}</b></div><div class="small muted num">${dataBR(u.d)} · ${u.sets.map(z=>setTxt(x,z)).join(" · ")}</div>${v&&v.tipo==="subir"?`<div class="small" style="color:var(--green);font-weight:700">⬆️ pronto para subir a carga</div>`:""}</div><div class="num small" style="color:${corT(tr.c)};font-weight:700;white-space:nowrap">${tr.t} ›</div></button>`; }).join("");
+}
+function graficoEx(H, lib){
+  const pts=H.slice(-12).map(h=>[h.d,h.top]);
+  if(pts.length<2) return `<p class="muted small" style="margin:10px 0 0">O gráfico aparece a partir do 2º treino deste exercício.</p>`;
+  const W=320,H2=160,pl=34,pr=14,pt=22,pb=22, n=pts.length;
+  const ys=pts.map(p=>p[1]); let y0=Math.min(...ys), y1=Math.max(...ys); const pad=Math.max(1,(y1-y0)*0.15); y0=Math.max(0,Math.floor(y0-pad)); y1=Math.ceil(y1+pad);
+  const X=i=>pl+(n===1?0.5:i/(n-1))*(W-pl-pr), Y=v=>pt+(1-(v-y0)/((y1-y0)||1))*(H2-pt-pb);
+  const line=pts.map((p,i)=>X(i).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+  const sobe=pts[n-1][1]>=pts[0][1], cor=sobe?"#22c55e":"#e5262e";
+  const dots=pts.map((p,i)=>{ const up=i>0&&p[1]>pts[i-1][1], dn=i>0&&p[1]<pts[i-1][1];
+    return `<circle cx="${X(i).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="4.5" fill="${up?"#22c55e":dn?"#e5262e":"#9a9ca3"}" stroke="#101010" stroke-width="2"/>`+(n<=8||i===n-1||i===0?`<text x="${X(i).toFixed(1)}" y="${(Y(p[1])-9).toFixed(1)}" fill="#e8e8ea" font-size="11" font-weight="700" text-anchor="middle">${kgFmt(p[1])}</text>`:""); }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H2}" role="img" aria-label="Gráfico da carga por treino">
+    <line x1="${pl}" x2="${W-pr}" y1="${Y(y1)}" y2="${Y(y1)}" stroke="#2c2c30"/><line x1="${pl}" x2="${W-pr}" y1="${Y(y0)}" y2="${Y(y0)}" stroke="#2c2c30"/>
+    <text x="${pl-6}" y="${Y(y1)+4}" fill="#8a8c92" font-size="11" text-anchor="end">${y1}</text><text x="${pl-6}" y="${Y(y0)+4}" fill="#8a8c92" font-size="11" text-anchor="end">${y0}</text>
+    <polygon points="${X(0)},${Y(y0)} ${line} ${X(n-1)},${Y(y0)}" fill="${sobe?"rgba(34,197,94,.12)":"rgba(199,25,32,.15)"}"/>
+    <polyline points="${line}" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linejoin="round"/>${dots}
+    <text x="${X(0)}" y="${H2-6}" fill="#8a8c92" font-size="11">${dataBR(pts[0][0])}</text><text x="${X(n-1)}" y="${H2-6}" fill="#8a8c92" font-size="11" text-anchor="end">${dataBR(pts[n-1][0])}</text>
+  </svg>`;
+}
+const VCOR = {subir:["var(--green)","var(--green-dim)"], manter:["#9a9ca3","var(--surface2)"], segurar:["#f59e0b","rgba(245,158,11,.1)"], descer:["var(--red-hi)","var(--red-dim)"]};
+const cardVeredito = v => v?`<div class="card" style="border-color:${VCOR[v.tipo][0]};background:${VCOR[v.tipo][1]}"><div style="font-family:var(--f-display);font-weight:800;font-size:22px;color:${VCOR[v.tipo][0]}">${v.ic} ${esc(v.t)}</div><div class="small" style="margin-top:4px">${esc(v.d)}</div></div>`:"";
+function sheetEvoEx(id){
+  const x=EXS[id], H=serieEx(id); if(!x||!H.length) return;
+  const u=H[H.length-1], v=veredito(id), sc=semCargaId(id);
+  const best=H.flatMap(h=>h.sets).reduce((b,z)=>(!b||(sc?z.reps>b.reps:(+z.kg>+b.kg||(+z.kg===+b.kg&&z.reps>b.reps))))?z:b,null);
+  const noMes=H.filter(h=>h.d>=iniMes()).length, dif=u.top-H[0].top;
+  const tile=(l,val,cor)=>`<div class="card stat" style="padding:10px 8px;text-align:center"><div class="lbl" style="font-size:11px">${l}</div><div class="num" style="font-family:var(--f-display);font-weight:800;font-size:21px;margin-top:4px;color:${cor||"var(--fg)"}">${val}</div></div>`;
+  openSheet(`<div class="stack">
+    <div class="row between"><h2>📈 ${esc(x.n)}</h2><button class="pill" data-act="fechar">Fechar</button></div>
+    <div class="small muted">${esc(x.m)} · ${H.length} treino${H.length>1?"s":""} registrado${H.length>1?"s":""}</div>
+    <div class="lbl">Próximo treino</div>
+    ${cardVeredito(v)}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      ${tile("🏆 Recorde", best?setTxt(x,best)+(sc?"":"<small style='font-size:12px'> "+unCurta(x)+"</small>"):"—")}
+      ${tile("📅 No mês", noMes+"<small style='font-size:12px'> treino"+(noMes===1?"":"s")+"</small>")}
+      ${tile("🚀 Desde o 1º", H.length>1?(dif>0?"+":"")+kgFmt(dif)+"<small style='font-size:12px'> "+unCurta(x)+"</small>":"—", H.length>1?(dif>0?"var(--green)":dif<0?"var(--red-hi)":"var(--fg)"):null)}
+    </div>
+    <div class="card"><div class="row between"><h3>${sc?(x.u==="seg"?"Tempo":"Repetições"):"Carga"} por treino</h3><span class="small muted">${sc?"melhor série":"maior carga do dia"}</span></div>${graficoEx(H,x)}
+      <div class="small muted" style="margin-top:6px"><span style="color:var(--green)">●</span> subiu &nbsp; <span style="color:var(--red-hi)">●</span> caiu &nbsp; <span style="color:#9a9ca3">●</span> igual</div></div>
+    <div class="card"><h3>Treino a treino</h3><div class="small muted">${sc?"repetições de cada série":"repetições × carga de cada série · total = soma de carga × repetições"}</div>
+      <div class="list" style="margin-top:6px">${H.slice(-10).reverse().map((h,i,arr)=>{ const ant=arr[i+1]; const dv=ant?h.vol-ant.vol:0;
+        return `<div class="li small num" style="align-items:flex-start"><span class="muted" style="width:46px;flex:none">${dataBR(h.d)}</span><span class="grow">${h.sets.map(z=>setTxt(x,z)).join(" · ")}</span><span style="text-align:right;white-space:nowrap">${sc?h.reps+" reps":kgFmt(h.vol)+" kg"}${ant&&dv?`<br><b style="color:${dv>0?"var(--green)":"var(--red-hi)"}">${dv>0?"▲":"▼"} ${Math.abs(Math.round(dv/(ant.vol||1)*100))}%</b>`:""}</span></div>`; }).join("")}</div></div>
+    <div class="lbl">❓ Tirar dúvida deste exercício</div>
+    ${botoesIA(perguntaEx(id))}
+  </div>`);
+}
+/* ---------- Tirar dúvida ---------- */
+function linhaSessao(s){
+  const T=(PROTOCOLO.treinos[s.treino]||PROTO_BASE.treinos[s.treino]||{});
+  const exs=exHist(s).map(e=>{ const lib=EXS[e.id], fs=(s.log?.[e.id]?.sets||[]).filter(z=>z.feito); if(!lib||!fs.length) return null;
+    const sob=fs.map(z=>z.sob).filter(v=>v!=null); return "- "+lib.n+": "+fs.map(z=>setTxt(lib,z)).join(", ")+(semCargaId(e.id)?"":" "+unCurta(lib))+((al=>al?" (meta "+al.min+"–"+al.max+")":"")(e.max?e:alvoEx(e.id)))+(sob.length?" · aguentaria +"+sob.join("/"):""); }).filter(Boolean);
+  return DSEM[new Date(s.inicio).getDay()]+" "+dataBR(s.inicio)+" · Treino "+s.treino+(T.nome?" ("+T.nome+")":"")+" · "+durTxt(liquidoMs(s))+"\n"+exs.join("\n");
+}
+function quemSou(){ const p=S.perfil||{}; return [p.nome&&primeiroNome(), p.idade&&p.idade+" anos", p.peso&&p.peso+" kg", p.altura&&p.altura+" cm", "objetivo: "+(OBJETIVOS[p.objetivo]||"recomposição").toLowerCase(), (p.dias||4)+" treinos/semana"].filter(Boolean).join(", "); }
+function resumoTreinos(n){
+  const ses=S.sessoes.filter(s=>s.status==="feito").sort((a,b)=>b.inicio-a.inicio).slice(0,n);
+  const m=resumoMes();
+  return "Sobre mim: "+quemSou()+". Uso o app IRON 28 PRO (treino em sequência, ciclos de 28 dias, parar com 1–2 repetições sobrando).\n"
+    +"Este mês: "+m.n+" treinos, "+durTxt(m.ms)+" treinando.\n"
+    +(ses.length?"Meus últimos treinos (repetições × kg):\n"+ses.map(linhaSessao).join("\n\n"):"Ainda não registrei treinos.");
+}
+function perguntaEx(id){
+  const x=EXS[id], H=serieEx(id).slice(-5), v=veredito(id);
+  return "Minha dúvida: \n\nExercício: "+x.n+" ("+x.m+").\n"+(H.length?"Meus últimos treinos nele (repetições × kg):\n"+H.map(h=>"- "+dataBR(h.d)+": "+h.sets.map(z=>setTxt(x,z)).join(", ")).join("\n")+(v?"\nO app sugere: "+v.t+".":""):"Ainda não fiz este exercício.")
+    +"\nSobre mim: "+quemSou()+".\nResponda curto, simples e em português. Se eu mandar foto, vídeo ou áudio da execução, diga o que corrigir.";
+}
+const IA_URL = {gpt:"https://chatgpt.com/?q=", claude:"https://claude.ai/new?q="};
+const botoesIA = (txt, idp) => `<div class="row" style="gap:8px">${[["gpt","💬 ChatGPT"],["claude","✳️ Claude"]].map(([k,l])=>`<a class="btn btn-ghost" style="flex:1;font-size:16px;text-decoration:none" ${idp?`id="${idp}-${k}"`:""} data-copy="${esc(txt)}" href="${IA_URL[k]+encodeURIComponent(txt)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div><div class="small muted">Seus treinos já vão junto (e ficam copiados: se a pergunta não aparecer lá, é só colar).</div>`;
+function textoDuvida(){ const q=($("#dvQ")?.value||"").trim(); return "Minha dúvida: "+(q||"(escrevo a seguir)")+"\n\n"+resumoTreinos(3)+"\n\nResponda curto, simples, em português e com base nos meus números."; }
+function dvAtualiza(){ window._dvQ=$("#dvQ")?.value||""; const t=textoDuvida(); ["gpt","claude"].forEach(k=>{ const a=document.getElementById("dvIA-"+k); if(a){ a.href=IA_URL[k]+encodeURIComponent(t); a.dataset.copy=t; } }); }
+const DV_PERG = [["subir","⬆️ Já posso aumentar a carga?"],["evoluindo","📈 Estou evoluindo?"],["mes","📅 Como foi meu mês?"]];
+function respostaDuvida(k){
+  const L=exComHist();
+  if(!L.length) return `<p class="muted small">Faça o primeiro treino e eu respondo com os seus números.</p>`;
+  if(k==="subir"){
+    const V=L.map(o=>({id:o.id,v:veredito(o.id)})).filter(o=>o.v);
+    const sub=V.filter(o=>o.v.tipo==="subir"), seg=V.filter(o=>o.v.tipo==="segurar"||o.v.tipo==="descer");
+    const item=(o,c)=>`<div class="li small"><span class="grow"><b>${esc(EXS[o.id].n)}</b><br><span class="muted">${esc(o.v.d)}</span></span><b style="color:${c};white-space:nowrap">${esc(o.v.t.replace(/^Pode subir: /,"→ "))}</b></div>`;
+    return `${sub.length?`<div style="font-family:var(--f-display);font-weight:800;font-size:22px;color:var(--green)">✓ Sim, em ${sub.length} exercício${sub.length>1?"s":""}</div><div class="list">${sub.map(o=>item(o,"var(--green)")).join("")}</div>`:`<div class="cue bad" style="background:var(--surface2)"><b>➡️</b><span>Ainda não. Nenhum exercício bateu o máximo de repetições em todas as séries. Continue buscando +1 repetição.</span></div>`}
+      ${seg.length?`<div class="lbl" style="margin-top:8px">Segure a carga</div><div class="list">${seg.map(o=>item(o,VCOR[o.v.tipo][0])).join("")}</div>`:""}
+      <div class="small muted" style="margin-top:6px">Regra: suba quando fizer o máximo de repetições em todas as séries (ou chegar perto aguentando +2).</div>`;
+  }
+  if(k==="evoluindo"){
+    const lim=Date.now()-28*864e5, R=L.map(({id,H})=>{ const r=H.filter(h=>h.d>=lim); if(r.length<2) return null; const a=r[0], b=r[r.length-1]; const d=b.top-a.top, dr=b.reps-a.reps; return {id,d,dr,c:d>0||(d===0&&dr>0)?"up":d<0||(d===0&&dr<0)?"down":"eq"}; }).filter(Boolean);
+    if(!R.length) return `<p class="muted small">Preciso de pelo menos 2 treinos do mesmo exercício nos últimos 28 dias.</p>`;
+    const up=R.filter(r=>r.c==="up"), dn=R.filter(r=>r.c==="down"), eq=R.filter(r=>r.c==="eq");
+    const pct=Math.round(up.length/R.length*100);
+    const nome=r=>esc(EXS[r.id].n);
+    return `<div class="card stat" style="text-align:center"><div class="lbl">Últimos 28 dias</div><div class="v num" style="margin-top:6px;color:${pct>=50?"var(--green)":"var(--fg)"}">${up.length}<small> de ${R.length} exercícios melhoraram</small></div></div>
+      <div class="list">${[...up,...eq,...dn].map(r=>`<button class="li small" data-act="evoEx" data-ex="${r.id}"><span class="grow ellip">${nome(r)}</span><b class="num" style="color:${corT(r.c==="eq"?"muted":r.c)};white-space:nowrap">${r.c==="eq"?"= igual":(r.c==="up"?"▲ ":"▼ ")+(r.d?(r.d>0?"+":"")+kgFmt(r.d)+" kg":(r.dr>0?"+":"")+r.dr+" reps")} ›</b></button>`).join("")}</div>
+      ${dn.length?`<div class="small muted">Caiu? Veja sono e descanso entre séries. Um dia ruim é normal.</div>`:""}`;
+  }
+  if(k==="mes"){
+    const m=resumoMes(), ses=S.sessoes.filter(s=>s.status==="feito"&&s.inicio>=iniMes());
+    const semanas=Math.max(1,(Date.now()-iniMes())/(7*864e5)), porSem=m.n/semanas, meta=(S.perfil&&S.perfil.dias)||4;
+    const sobe=L.filter(o=>{ const v=veredito(o.id); return v&&v.tipo==="subir"; }).length;
+    return `<div class="grid2"><div class="card stat"><div class="lbl">Treinos em ${MESES[new Date().getMonth()]}</div><div class="v num" style="margin-top:6px">${m.n}</div></div><div class="card stat"><div class="lbl">Tempo treinando</div><div class="v num" style="margin-top:6px">${durTxt(m.ms)}</div></div></div>
+      <div class="cue ${porSem>=meta-0.5?"ok":"bad"}"><b>${porSem>=meta-0.5?"✓":"!"}</b><span>Média de <strong>${porSem.toFixed(1).replace(".",",")} treinos por semana</strong> (sua meta: ${meta}).${ses.length?" Treino médio: "+durTxt(m.ms/ses.length)+".":""}</span></div>
+      ${sobe?`<div class="cue ok"><b>⬆️</b><span>${sobe} exercício${sobe>1?"s":""} pronto${sobe>1?"s":""} para subir a carga.</span></div>`:""}`;
+  }
+  return "";
+}
+function sheetDuvida(k){
+  openSheet(`<div class="stack">
+    <div class="row between"><h2>❓ Tirar dúvida</h2><button class="pill" data-act="fechar">Fechar</button></div>
+    <div class="lbl">⚡ Resposta na hora · sem internet</div>
+    <div class="xchips" style="margin-top:0">${DV_PERG.map(([v,l])=>`<button class="${k===v?"on":""}" data-act="dvPerg" data-v="${v}">${l}</button>`).join("")}</div>
+    ${k?`<div class="stack" style="gap:8px">${respostaDuvida(k)}</div>`:""}
+    <div class="lbl" style="margin-top:6px">💬 Outra dúvida? Pergunte ao ChatGPT ou ao Claude</div>
+    <textarea id="dvQ" rows="2" placeholder="Ex.: posso trocar o treino de hoje? Minha lombar ficou cansada no stiff." oninput="dvAtualiza()" style="border-radius:10px;border:1px solid var(--line);background:#0c0c0d;padding:10px 12px;font-size:17px;color:var(--fg);width:100%;font-family:inherit">${esc(window._dvQ||"")}</textarea>
+    ${botoesIA(textoDuvida(),"dvIA")}
+  </div>`);
 }
 
 function vPerfil(){
@@ -2291,6 +2474,9 @@ document.addEventListener("click",ev=>{
     case "cdSel": el.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===el)); window._cd[d.g]=d.g==="min"?+d.v:d.v; break;
     case "cardioSalvar": (S.cardio=S.cardio||[]).push({t:Date.now(),tipo:window._cd.tipo,min:window._cd.min}); save(); closeSheet(); render(); toast("Cardio salvo 🚶"); break;
     case "relatorio": sheetRelatorio(28); break;
+    case "evoEx": sheetEvoEx(d.ex); break;
+    case "duvida": sheetDuvida(null); break;
+    case "dvPerg": sheetDuvida(d.v); break;
     case "relPer": sheetRelatorio(+d.v); break;
     case "relShare": if(navigator.share) navigator.share({title:"Relatório IRON 28 PRO",text:window._relTxt}).catch(()=>{}); else { navigator.clipboard?.writeText(window._relTxt); toast("Relatório copiado"); } break;
     case "relCopy": try{ navigator.clipboard.writeText(window._relTxt).then(()=>toast("Relatório copiado")); }catch(e){ toast("Não deu para copiar"); } break;
