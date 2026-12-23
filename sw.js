@@ -1,4 +1,4 @@
-const C="iron28-v38";
+const C="iron28-v39";
 const F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 // Baixa sempre do servidor (ignora o cache HTTP do navegador) ao instalar
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>c.put(u,r))))));self.skipWaiting();});
@@ -7,8 +7,14 @@ self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
   const pagina = e.request.mode==="navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
-  if(pagina){ // página: sempre a versão mais nova quando há internet; offline usa a cópia salva
-    e.respondWith(fetch(e.request.url,{cache:"no-store"}).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put("index.html",cp));return res;}).catch(()=>caches.match("index.html").then(r=>r||caches.match("./"))));
+  if(pagina){ // página: a versão mais nova quando a internet responde em até 2 s; sinal ruim ou offline usa a cópia salva
+    const salva=()=>caches.match("index.html").then(r=>r||caches.match("./"));
+    const rede=fetch(e.request.url,{cache:"no-store"}).then(async res=>{ if(!res.ok) throw new Error("HTTP "+res.status);
+      const txt=await res.blob(), novo=()=>new Response(txt,{headers:{"Content-Type":"text/html; charset=utf-8"}}); // espera a página inteira: sinal ruim pode travar no meio
+      await caches.open(C).then(c=>c.put("index.html",novo())).catch(()=>{}); return novo(); });
+    e.waitUntil(rede.catch(()=>{}));
+    const demorou=new Promise(ok=>setTimeout(ok,2000)).then(salva).then(r=>r||rede);
+    e.respondWith(Promise.race([rede.catch(()=>salva().then(r=>r||Response.error())),demorou]));
     return;
   }
   e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res;})));
