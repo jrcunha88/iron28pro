@@ -283,7 +283,38 @@ nav.tabs button{font-size:12px;letter-spacing:0}
 .dock .btn{max-width:528px;margin:0 auto;min-height:62px;justify-content:space-between;padding:0 22px}
 .dock .btn .num{font-family:var(--f-display);font-size:26px}
 .timer{background:var(--surface)}
-.traco{flex:none;width:66px;height:28px}
+/* v4.6: Evolução em 3 partes e resumo do treino */
+.abas{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.abas button{min-height:48px;font-size:17px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.abas button.on{color:var(--fg);border-color:var(--red-hi)}
+.reads button{text-align:left;padding:12px 0 12px 14px;border-left:1px solid var(--line);border-bottom:3px solid transparent;font-size:14px;color:var(--muted)}
+.reads button:first-child{border-left:0;padding-left:0}
+.reads button.on{border-bottom-color:var(--red-hi);color:var(--fg)}
+.reads b small{font-size:18px;color:var(--muted);font-weight:600}
+.exl{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 0;text-align:left;border-bottom:1px solid #1F2125}
+.exl .nm{font-size:16px;font-weight:600;line-height:1.25}
+.exl .vl{flex:none;text-align:right;font-size:14px;color:var(--muted)}
+.exl .vl b{display:block;font-family:var(--f-display);font-size:26px;line-height:1.1;color:var(--fg);white-space:nowrap}
+.exl .vl b small{font-size:15px;color:var(--muted);font-weight:600}
+.lk{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0;border-bottom:1px solid #1F2125;text-align:left;font-size:16px}
+.lk::after{content:"›";color:var(--muted);font-size:20px}
+.tbar{display:flex;gap:2px;height:16px}.tbar i{display:block;min-width:3px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #1F2125;font-size:15px}
+.kv>span{color:var(--muted)}.kv>b{font-weight:600;text-align:right}.kv i{display:inline-block;width:12px;height:12px;margin-right:9px}
+.sess details>summary{list-style:none;cursor:pointer}
+.sess details>summary::-webkit-details-marker{display:none}
+.sess .abre{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:15px;color:var(--steel-hi)}
+.sess .seta{flex:none;width:9px;height:9px;margin-right:3px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sess details[open]>summary .seta{transform:rotate(225deg)}
+.sess .exs{border-top:1px solid var(--line)}
+.sess .exs>summary{padding:14px 0}
+.chips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.chips3>div{padding:7px 4px;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:4px;font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.15;white-space:nowrap}
+.chips3>div.ok{background:var(--green-dim);border-color:#1f7a43;color:var(--green)}
+.tser{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:6px}
+.tser th{font-size:13px;font-weight:500;color:var(--muted);text-align:left;padding:4px 6px 6px 0}
+.tser td{padding:8px 6px 8px 0;border-top:1px solid #1F2125;vertical-align:top}
+.tser small{display:block;font-size:12px;color:var(--muted)}
 .card.li{padding:12px 14px}
 .rel.fim .tt{font-size:72px;padding:12px 0}
 </style>
@@ -626,26 +657,54 @@ function analisaSessao(s){
   return {ex:out,bruto:brutoMs(s)/1000,pausas:pausasMs(s,s.fim)/1000,liquido:liquidoMs(s)/1000,pz};
 }
 const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const DIAS_LONGOS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+/* Divide o tempo de treino em séries, descanso e tempo extra (em segundos) */
+function tempoSessao(s,A){
+  const X=(s.extras||[]).filter(x=>x.tipo!=="aqGeral"), por={}; let serie=0;
+  A.ex.forEach(x=>x.sets.forEach(z=>{ serie+=z.exec!=null?z.exec:(EXS[x.id].u==="seg"?z.reps:z.reps*3); }));
+  X.forEach(x=>{ const k=extraNome(x.motivo,x.txt); por[k]=(por[k]||0)+(x.fim-x.ini)/1000; });
+  const extra=X.reduce((n,x)=>n+(x.fim-x.ini),0)/1000;
+  return {serie,extra,desc:Math.max(0,A.liquido-serie-extra),por};
+}
+function sessaoEx(x,i){
+  const lib=EXS[x.id], un=unCurta(lib), v=n=>n.toFixed(1).replace(".",","), sc=semCargaEx(lib), dm=media(x.sets.map(z=>z.desc).filter(n=>n!=null)), sp=media(x.sets.map(z=>z.spr).filter(Boolean));
+  const val=z=>sc?z.reps+(lib.u==="seg"?" s":""):z.reps+" × "+kgFmt(z.kg), meta=g=>sc||!g.kg?g.reps+(lib.u==="seg"?" s":""):g.reps+" × "+kgFmt(g.kg), bateu=z=>z.sug&&z.reps>=z.sug.reps&&(z.kg||0)>=(z.sug.kg||0);
+  const temMeta=x.sets.some(z=>z.sug), temSob=x.sets.some(z=>z.sob!=null), kv=(l,t)=>`<div class="kv num"><span>${l}</span><b>${t}</b></div>`;
+  /* o descanso aparece na série que veio antes dele */
+  const desc=(z,k)=>{ const d=x.sets[k+1]&&x.sets[k+1].desc; return (d!=null?mmss(d):"—")+(z.corte?`<small>${mmss(z.corte)} a menos</small>`:""); };
+  return `<details class="exs"><summary><div class="row between" style="align-items:flex-start"><div class="nm" style="font-size:16px;font-weight:600;line-height:1.25">${i+1}. ${esc(lib.n)}</div><i class="seta" style="margin-top:4px"></i></div>
+    <div class="chips3 num">${x.sets.map(z=>`<div class="${bateu(z)?"ok":""}">${val(z)}</div>`).join("")}</div></summary>
+    <div style="padding-bottom:16px"><table class="tser num"><thead><tr><th>Série</th>${temMeta?"<th>Meta</th>":""}<th>Durou</th><th>Descansou</th>${temSob?"<th>Aguentava</th>":""}</tr></thead>
+      <tbody>${x.sets.map((z,k)=>`<tr><td>${k+1}ª</td>${temMeta?`<td>${z.sug?meta(z.sug):"—"}</td>`:""}<td>${z.exec?mmss(z.exec):"—"}${z.spr&&z.spr<2?`<small style="color:var(--red-hi)">muito rápida</small>`:""}</td><td>${desc(z,k)}</td>${temSob?`<td>${z.sob!=null?"+"+esc(z.sob):"—"}</td>`:""}</tr>`).join("")}</tbody></table>
+      ${kv("Tempo no exercício",mmss(x.total))}
+      ${dm!=null?kv("Descanso médio",mmss(dm)+(x.plan?`, o plano é ${mmss(x.plan)}`:"")):""}
+      ${x.troca!=null?kv("Troca de aparelho",mmss(x.troca)):""}
+      ${sp?kv("Ritmo",v(sp)+" s por repetição"):""}
+      ${x.aqPlan?kv("Aquecimento",x.aq?"Feito":"Não marcado"):""}</div></details>`;
+}
 function sheetSessao(id){
-  const s=S.sessoes.find(z=>z.id===id); if(!s) return; const A=analisaSessao(s), dsem=DSEM[new Date(s.inicio).getDay()];
+  const s=S.sessoes.find(z=>z.id===id); if(!s) return; const A=analisaSessao(s), T=tempoSessao(s,A), aqg=aqGeralMs(s), tot=Math.max(1,T.serie+T.desc+T.extra);
   const gT=A.ex.slice().sort((x,y)=>y.total-x.total)[0];
   const over=A.ex.map(x=>({x,d:media(x.sets.map(z=>z.desc).filter(v=>v!=null))})).filter(o=>o.d!=null&&o.x.plan&&o.d>o.x.plan*1.25).sort((a,b)=>(b.d/b.x.plan)-(a.d/a.x.plan))[0];
-  openSheet(`<div class="stack"><div class="row between"><h2>📊 Treino ${esc(s.treino)} · ${dsem} ${dataBR(s.inicio)}</h2><button class="pill" data-act="fechar">Fechar</button></div>
-    <div class="card stack" style="gap:4px"><div class="small num">🕐 ${horaBR(s.inicio)}–${s.fim?horaBR(s.fim):"agora"}${aqGeralMs(s)>30000?` · 🚲 aquecimento geral <b>${durTxt(aqGeralMs(s))}</b> (fora do tempo de treino)`:""}</div>
-      <div class="num"><b>${durTxt(A.bruto*1000)}</b> total ${A.pausas>30?`− <b style="color:#f59e0b">${durTxt(A.pausas*1000)}</b> pausas = <b style="color:var(--green)">${durTxt(A.liquido*1000)} de treino</b>`:""}</div>
-      ${(()=>{ const X=(s.extras||[]).filter(x=>x.tipo!=="aqGeral"), xt=X.reduce((n,x)=>n+(x.fim-x.ini),0)/1000; let ex=0; A.ex.forEach(x=>{ const lib=EXS[x.id]; x.sets.forEach(z=>{ ex+= z.exec!=null?z.exec:(lib.u==="seg"?z.reps:z.reps*3); }); });
-        const desc=Math.max(0,A.liquido-ex-xt), por={}; X.forEach(x=>{ const k=extraNome(x.motivo,x.txt); por[k]=(por[k]||0)+(x.fim-x.ini)/1000; });
-        return A.liquido>60?`<div class="small num">🏋️ Séries <b>${mmss(ex)}</b> · 😮‍💨 Descanso e trocas <b>${mmss(desc)}</b>${xt?` · ➕ Extra <b>${mmss(xt)}</b>`:""}</div>${xt?`<div class="small muted">➕ ${Object.entries(por).map(([k,v])=>k+" "+mmss(v)).join(" · ")}</div>`:""}`:""; })()}
-      ${A.pz.length?`<div class="small muted">⏸ ${A.pz.map(p=>`${horaBR(p.ini)} ${esc(p.motivo)}${p.txt?" ("+esc(p.txt)+")":""} · ${mmss((p.fim-p.ini)/1000)}`).join("<br>⏸ ")}</div>`:""}
-      ${gT?`<div class="small">🚦 Mais demorado: <b>${esc(EXS[gT.id].n)}</b> (${mmss(gT.total)})</div>`:""}
-      ${over?`<div class="small">🐢 Descanso acima do plano: <b>${esc(EXS[over.x.id].n)}</b> (${mmss(over.d)} × ${mmss(over.x.plan)})</div>`:""}</div>
-    ${A.ex.map((x,i)=>{ const lib=EXS[x.id], dm=media(x.sets.map(z=>z.desc).filter(v=>v!=null)), sp=media(x.sets.map(z=>z.spr).filter(Boolean));
-      return `<div class="card stack" style="gap:4px"><div class="row between"><b>${i+1}º ${esc(lib.n)}</b><span class="num small">⏱ ${mmss(x.total)}</span></div>
-      <div class="small muted">${x.aqPlan?(x.aq?"🔥 aqueceu":"🔥 aquecimento não marcado"):""}${x.troca!=null?` · 🔧 troca ${mmss(x.troca)}`:""}${dm!=null?` · descanso médio ${mmss(dm)}${x.plan?" (plano "+mmss(x.plan)+")":""}`:""}${sp?` · ${sp.toFixed(1)} s/rep`:""}</div>
-      ${x.sets.map(z=>`<div class="small num">S${z.k+1}: <b>${z.reps}${lib.u==="seg"?" s":lib.u==="rep"?" reps":"×"+z.kg}</b>${z.sug?(z.reps>=z.sug.reps&&(z.kg||0)>=(z.sug.kg||0)?" ✅":" · meta "+z.sug.reps+"×"+(z.sug.kg||"")):""}${z.desc!=null?" · desc "+mmss(z.desc):""}${z.corte?` · cortou ${z.corte}s`:""}${z.exec?` · exec ${Math.round(z.exec)}s`:""}${z.spr&&z.spr<2?` <b style="color:var(--red-hi)">⚡ rápido</b>`:""}${z.sob!=null?` · +${z.sob}`:""}</div>`).join("")}</div>`; }).join("")||`<p class="muted">Sem séries registradas.</p>`}
-    ${(()=>{ const L=(s.ex||exOf(s.treino)).filter(e=>!(s.log[e.id]?.sets||[]).some(z=>z.feito)); return L.length?`<div class="cue bad"><b>!</b><span>Não feito: ${L.map(e=>esc(EXS[e.id].n)+(s.log[e.id]?.pulou?" ("+esc(s.log[e.id].pulou)+")":"")).join(", ")}</span></div>`:""; })()}
-    ${s.status!=="ativa"&&s.id!==S.ativa?`<button class="btn btn-ghost" data-act="editSess" data-id="${s.id}">✏️ Corrigir cargas ou repetições</button>`:""}
-    <div class="small muted">Tempos de execução aparecem quando você usa "▶ Começar série". Sem isso, o app estima.</div></div>`);
+  const kv=(l,t,cor)=>`<div class="kv num"><span>${cor?`<i style="background:${cor}"></i>`:""}${l}</span><b>${t}</b></div>`;
+  const PT=[["Fazendo séries",T.serie,"var(--red)"],["Descanso e trocas",T.desc,"#6B6F77"],["Tempo extra",T.extra,"#F5A524"]].filter(p=>p[1]>=1);
+  const falta=(s.ex||exOf(s.treino)).filter(e=>!(s.log[e.id]?.sets||[]).some(z=>z.feito));
+  openSheet(`<div class="stack sess" style="gap:18px"><div class="row between" style="align-items:flex-start"><div><h2>Treino ${esc(s.treino)}, ${esc(nomeTreino(s.treino))}</h2><div class="small muted num" style="margin-top:2px">${DIAS_LONGOS[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)}, ${horaBR(s.inicio)} às ${s.fim?horaBR(s.fim):"agora"}</div></div><button class="pill" data-act="fechar">Fechar</button></div>
+    <div class="reads num"><div><b>${durTxt(A.liquido*1000)}</b>de treino</div><div><b>${A.ex.length}</b>${A.ex.length===1?"exercício":"exercícios"}</div><div><b>${contaSeries(s)}</b>séries</div></div>
+    <div>${A.liquido>60?`<div class="tbar" aria-hidden="true">${PT.map(p=>`<i style="flex:${(p[1]/tot).toFixed(4)};background:${p[2]}"></i>`).join("")}</div><div style="margin-top:6px">${PT.map(p=>kv(p[0],mmss(p[1]),p[2])).join("")}</div>`:""}
+      <details><summary class="abre"><span>Mais sobre o tempo</span><i class="seta"></i></summary><div>
+        ${aqg>30000?kv("Aquecimento geral, antes do treino",durTxt(aqg)):""}
+        ${A.pausas>30?kv("Tempo contando as pausas",durTxt(A.bruto*1000))+kv("Pausas durante o treino",durTxt(A.pausas*1000)):""}
+        ${A.pz.map(p=>kv(`Pausa às ${horaBR(p.ini)}: ${esc(p.motivo)}${p.txt?" ("+esc(p.txt)+")":""}`,mmss((p.fim-p.ini)/1000))).join("")}
+        ${Object.entries(T.por).map(([k,v])=>kv("Tempo extra: "+esc(k.replace(/^\S+ /,"")).toLowerCase(),mmss(v))).join("")}
+        ${gT?kv("Mais demorado",esc(EXS[gT.id].n)+", "+mmss(gT.total)):""}
+        ${over?kv("Descansou além do plano",esc(EXS[over.x.id].n)+", "+mmss(over.d)+" em vez de "+mmss(over.x.plan)):""}
+        <p class="small muted" style="margin:10px 0 0">A duração de cada série aparece quando você usa "Começar série". Sem isso, o app estima.</p></div></details></div>
+    <div><div class="row between"><h3>O que você fez</h3><span class="small muted">repetições × carga</span></div>
+      <div class="small muted" style="margin:2px 0 12px">${A.ex.some(x=>x.sets.some(z=>z.sug))?`<span style="color:var(--green)">Verde</span>: bateu a meta. `:""}Toque no exercício para ver descanso e tempo.</div>
+      ${A.ex.map(sessaoEx).join("")||`<p class="muted">Sem séries registradas.</p>`}</div>
+    ${falta.length?`<div class="cue bad"><b>!</b><span>Não feito: ${falta.map(e=>esc(EXS[e.id].n)+(s.log[e.id]?.pulou?" ("+esc(s.log[e.id].pulou)+")":"")).join(", ")}</span></div>`:""}
+    ${s.status!=="ativa"&&s.id!==S.ativa?`<button class="btn btn-ghost" data-act="editSess" data-id="${s.id}">Corrigir cargas ou repetições</button>`:""}</div>`);
 }
 function sheetRelatorio(dias){
   dias = dias===undefined ? 28 : dias;
@@ -1050,7 +1109,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "4.5";
+const APP_VERSAO = "4.6";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1211,7 +1270,7 @@ function vInicio(){
   const ult = [...S.sessoes].reverse().find(s=>s.status==="feito");
   let prog = "";
   if(a){ const done = exs.filter(e => (a.log[e.id]?.sets||[]).filter(x=>x.feito).length>=e.series || a.log[e.id]?.pulou).length; prog = `<span class="pill red">Em andamento · ${done}/${exs.length}</span>`; }
-  const marco = dc && [1,14,28].includes(dc.dia) ? `<div class="card row"><div class="badge red">${dc.dia}</div><div class="grow"><b>Dia de medir</b><div class="small muted">Peso em jejum, cintura no umbigo e fotos (frente, lado, costas).</div></div><button class="btn btn-ghost" style="width:auto" data-go="evolucao">Medir</button></div>`:"";
+  const marco = dc && [1,14,28].includes(dc.dia) ? `<div class="card row"><div class="badge red">${dc.dia}</div><div class="grow"><b>Dia de medir</b><div class="small muted">Peso em jejum, cintura no umbigo e fotos (frente, lado, costas).</div></div><button class="btn btn-ghost" style="width:auto" data-go="evolucao" data-aba="corpo">Medir</button></div>`:"";
   return `
   <div class="top"><div class="brand">IRON <b>28</b> PRO</div>${prog || `<span class="pill">app v${APP_VERSAO}</span>`}</div>
   <div class="stack">
@@ -1388,11 +1447,6 @@ function sheetVerEx(id){
   openSheet(`<div class="stack"><div class="row between"><h2>${esc(EXS[id].n)}</h2><button class="pill" data-act="fechar">Fechar</button></div>${r.pulou?`<p style="margin:0">Pulado: ${esc(r.pulou)}</p><button class="btn btn-red" data-act="ckDespular" data-ex="${id}">Fazer este exercício</button>`:`<div class="small muted">Toque numa série para corrigir.</div>${lanes(a,e)}`}</div>`);
 }
 /* mini gráfico em degraus: maior carga de cada treino */
-function traco(H,id){
-  if(semCargaId(id)) return ""; const v=H.slice(-8).map(h=>h.top); if(v.length<2) return "";
-  const lo=Math.min(...v), hi=Math.max(...v), X=i=>4+i*(72/(v.length-1)), Y=x=>hi===lo?17:28-(x-lo)/(hi-lo)*22;
-  return `<svg class="traco" viewBox="0 0 84 34" aria-hidden="true"><path d="M${X(0)} ${Y(v[0]).toFixed(1)}${v.slice(1).map((x,i)=>`H${X(i+1).toFixed(1)}V${Y(x).toFixed(1)}`).join("")}" fill="none" stroke="#FF2A32" stroke-width="2.5"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1]).toFixed(1)}" r="4" fill="#fff"/></svg>`;
-}
 function painelCiclo(){
   const C=cicloAtual(); if(!C) return "";
   let d=""; for(let i=1;i<=28;i++) d+=`<i class="${C.dias.has(i)?"t":""} ${C.dia===i?"h":""}"></i>`;
@@ -1636,43 +1690,22 @@ function sheetCiclo(n){
       <div class="card stat"><div class="lbl">Peso</div><div class="v num" style="margin-top:6px;font-size:22px">${delta(R.peso,"peso","kg")}</div></div>
       <div class="card stat"><div class="lbl">Cintura</div><div class="v num" style="margin-top:6px;font-size:22px">${delta(R.cint,"cintura","cm")}</div></div>
     </div>
-    ${n===dc.ciclo&&dc.dia===28||(!R.cint.length&&n===dc.ciclo)?`<button class="btn btn-ghost" data-go="evolucao">📏 Anotar peso e cintura</button>`:""}
+    ${n===dc.ciclo&&dc.dia===28||(!R.cint.length&&n===dc.ciclo)?`<button class="btn btn-ghost" data-go="evolucao" data-aba="corpo">📏 Anotar peso e cintura</button>`:""}
     ${R.ex.length?`<div class="small muted">Comparação do primeiro com o último treino de cada exercício no ciclo.</div>`:`<p class="muted small">A comparação aparece quando você repetir um exercício no mesmo ciclo.</p>`}
     ${sec("⬆️ Subiu",up)}${sec("➡️ Ficou igual",eq)}${sec("⬇️ Caiu",dn)}
     <div class="card stack" style="gap:10px"><h3>${R.acabou||dc.dia===28?"Para o próximo ciclo":"Até o fim do ciclo"}</h3>${P.map(t=>`<div class="tip">${t}</div>`).join("")}</div>
   </div>`);
 }
 function vEvolucao(){
-  const c = [...S.corpo].sort((a,b)=>a.d-b.d);
-  const pesos = c.filter(x=>x.peso), cint = c.filter(x=>x.cintura);
-  const feitos = S.sessoes.filter(s=>s.status==="feito");
-  const media7 = (() => { const lim=Date.now()-7*864e5; const v=pesos.filter(x=>x.d>=lim).map(x=>x.peso); return v.length? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):null; })();
+  const ab=[["cargas","Cargas"],["corpo","Corpo"],["treinos","Treinos"]];
   return `<div class="top"><h1 style="font-size:28px">Sua evolução</h1></div>
-  <div class="stack">
-    ${painelCiclo()}
-    <button class="btn btn-red" data-act="relatorio">📊 Ver relatório (28 dias ou tudo)</button>
-    ${S.inicioCiclo?`<button class="btn btn-ghost" data-act="ciclo">🏁 Resumo do ciclo de 28 dias</button>`:""}
-    <button class="btn btn-ghost" data-act="duvida">❓ Tirar dúvida do meu treino</button>
-    <div class="card"><div class="row between"><h3>🏋️ Evolução por exercício</h3><span class="small muted">toque para ver</span></div><div class="small muted">último treino · comparação com o anterior</div><div class="list" style="margin-top:6px">${listaEvoEx()}</div></div>
-    <div class="grid2">
-      <div class="card stat"><div class="lbl">Peso (média 7 dias)</div><div class="v num" style="margin-top:6px">${media7??"—"}<small> kg</small></div></div>
-      <div class="card stat"><div class="lbl">Sono (média 7 dias)</div>${(()=>{const v=(S.sono||[]).filter(x=>x.t>=Date.now()-7*864e5).map(x=>x.h); return v.length?`<div class="v num" style="margin-top:6px;color:${v.reduce((a,b)=>a+b,0)/v.length>=6?"var(--green)":"var(--red-hi)"}">${(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}<small> h</small></div>`:`<div class="v" style="margin-top:6px">—</div><div class="small muted">Anote no Início</div>`;})()}</div>
-      <div class="card stat"><div class="lbl">Cintura</div><div class="v num" style="margin-top:6px">${cint.length?cint[cint.length-1].cintura:"—"}<small> cm</small></div>${cint.length>1?`<div class="small num" style="margin-top:6px;color:${cint[cint.length-1].cintura<=cint[0].cintura?"var(--green)":"var(--red-hi)"}">${(cint[cint.length-1].cintura-cint[0].cintura).toFixed(1)} cm desde o início</div>`:""}</div>
-    </div>
-    <div class="card stack">
-      <h3>Registrar hoje</h3>
-      <div class="grid2">
-        <label class="field"><span class="lbl">Peso em jejum (kg)</span><input id="inPeso" inputmode="decimal" placeholder="84,0"></label>
-        <label class="field"><span class="lbl">Cintura no umbigo (cm)</span><input id="inCint" inputmode="decimal" placeholder="opcional"></label>
-      </div>
-      <button class="btn btn-red" data-act="medida">Salvar</button>
-    </div>
-    <div class="card"><div class="row between"><h3>Peso</h3><span class="small muted">${pesos.length} registros</span></div>${grafico(pesos.map(x=>[x.d,x.peso]),"kg")}</div>
-    ${cint.length?`<div class="card"><div class="row between"><h3>Cintura</h3><span class="small muted">${cint.length} registros</span></div>${grafico(cint.map(x=>[x.d,x.cintura]),"cm")}</div>`:""}
-    <div class="card"><div class="row between"><h3>Treinos</h3><span class="small muted num">${feitos.length} concluídos</span></div>
-      <div class="list" style="margin-top:6px">${feitos.length? feitos.slice(-10).reverse().map(s=>`<div class="li" role="button" tabindex="0" data-act="sessao" data-id="${s.id}" style="cursor:pointer"><div class="badge">${s.treino}</div><div class="grow"><b>${PROTOCOLO.treinos[s.treino].nome}</b><div class="small muted num">${DSEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)} · ${horaBR(s.inicio)}–${horaBR(s.fim)} · ${durTxt(liquidoMs(s))}${(s.pausas||[]).length?" líquido":""}</div></div><div class="num small">${contaSeries(s)} séries ›</div></div>`).join("") : `<p class="muted small">Seus treinos concluídos aparecem aqui, com data, horário e duração.</p>`}</div>
-    </div>
-    <p class="small muted">Fotos de evolução entram na próxima versão.</p>
+  <div class="stack" style="gap:20px">
+    <div class="abas">${ab.map(([k,l])=>`<button class="${evoAba===k?"on":""}" aria-pressed="${evoAba===k}" data-act="evoAba" data-v="${k}">${l}</button>`).join("")}</div>
+    ${{cargas:abaCargas,corpo:abaCorpo,treinos:abaTreinos}[evoAba]()}
+    <div><h3 style="margin-bottom:4px">Ver mais</h3>
+      <button class="lk" data-act="relatorio">Relatório completo</button>
+      ${S.inicioCiclo?`<button class="lk" data-act="ciclo">Resumo do ciclo de 28 dias</button>`:""}
+      <button class="lk" data-act="duvida">Tirar dúvida do meu treino</button></div>
   </div>`;
 }
 function recordes(){
@@ -1756,8 +1789,9 @@ function tendencia(id){
   const a=H[H.length-2], b=H[H.length-1], lib=EXS[id];
   if(b.top>a.top) return {c:"up", t:"▲ +"+kgFmt(b.top-a.top)+" "+(semCargaId(id)?unCurta(lib):"kg")};
   if(b.top<a.top) return {c:"down", t:"▼ "+kgFmt(b.top-a.top)+" "+(semCargaId(id)?unCurta(lib):"kg")};
-  if(b.reps>a.reps) return {c:"up", t:"▲ +"+(b.reps-a.reps)+" reps"};
-  if(b.reps<a.reps) return {c:"down", t:"▼ "+(b.reps-a.reps)+" reps"};
+  const n=Math.min(a.sets.length,b.sets.length), soma=h=>h.sets.slice(0,n).reduce((t,z)=>t+(z.reps||0),0), dr=soma(b)-soma(a);   // só as séries que os dois treinos têm: dia com menos séries não é queda
+  if(dr>0) return {c:"up", t:"▲ +"+dr+" reps"};
+  if(dr<0) return {c:"down", t:"▼ "+dr+" reps"};
   return {c:"muted", t:"= igual"};
 }
 const corT = c => c==="up"?"var(--green)":c==="down"?"var(--red-hi)":"var(--muted)";
@@ -1768,12 +1802,41 @@ function resumoMes(){
   return {n:ses.length, ms:ses.reduce((n,s)=>n+liquidoMs(s),0)};
 }
 function exComHist(){ return Object.keys(EXS).map(id=>({id,H:serieEx(id)})).filter(o=>o.H.length).sort((a,b)=>b.H[b.H.length-1].d-a.H[a.H.length-1].d); }
-function listaEvoEx(){
-  const L=exComHist();
-  if(!L.length) return `<p class="muted small" style="margin:8px 0 0">Aparece depois do primeiro treino. Cada exercício vira um gráfico.</p>`;
-  return L.map(({id,H})=>{ const x=EXS[id], u=H[H.length-1], tr=tendencia(id), v=veredito(id);
-    return `<button class="li" data-act="evoEx" data-ex="${id}"><div class="grow"><div><b>${esc(x.n)}</b></div><div class="small muted num">${dataBR(u.d)} · ${u.sets.map(z=>setTxt(x,z)).join(" · ")}</div>${v&&v.tipo==="subir"?`<div class="small" style="color:var(--green);font-weight:700">⬆️ pronto para subir a carga</div>`:""}</div>${traco(H,id)}<div class="num small" style="color:${corT(tr.c)};font-weight:700;white-space:nowrap">${tr.t} ›</div></button>`; }).join("");
+let evoAba="cargas", evoFil=null, evoTodos=false;
+const EVO_N=6;   // quantos exercícios aparecem antes de "Ver todos"
+function abaCargas(){
+  const L=exComHist().map(o=>({...o,tr:tendencia(o.id)}));
+  if(!L.length) return `<p class="muted" style="margin:0">Aparece depois do primeiro treino. Cada exercício vira um gráfico.</p>`;
+  const grupo=o=>o.H.length<2?"novo":o.tr.c==="muted"?"eq":o.tr.c, qt=c=>L.filter(o=>grupo(o)===c).length;
+  const bt=(c,l,cor)=>`<button class="${evoFil===c?"on":""}" aria-pressed="${evoFil===c}" data-act="evoFil" data-v="${c}"><b style="color:${cor}">${qt(c)}</b>${l}</button>`;
+  const F=evoFil?L.filter(o=>grupo(o)===evoFil):L, V=evoFil||evoTodos?F:F.slice(0,EVO_N);
+  return `<div><div class="muted" style="margin-bottom:8px">Seu último treino de cada exercício, comparado com o anterior</div>
+    <div class="reads num">${bt("up","melhoraram","var(--green)")}${bt("eq","iguais","var(--fg)")}${bt("down","caíram","var(--red-hi)")}</div></div>
+    <div>${V.map(({id,H,tr})=>{ const x=EXS[id], u=H[H.length-1], v=veredito(id);
+      return `<button class="exl" data-act="evoEx" data-ex="${id}"><div class="grow"><div class="nm">${esc(x.n)}</div>${v&&v.tipo==="subir"?`<div class="small" style="color:var(--green);margin-top:3px">${semCargaId(id)?"Pode aumentar":"Pode subir a carga"}</div>`:""}</div><div class="vl num"><b>${kgFmt(u.top)} <small>${unCurta(x)}</small></b><span style="color:${corT(tr.c)}">${tr.t}</span></div></button>`; }).join("")||`<p class="muted">Nenhum exercício aqui.</p>`}
+    ${V.length<F.length?`<button class="btn btn-ghost" style="margin-top:12px" data-act="evoTodos">Ver todos os ${F.length} exercícios</button>`:""}</div>`;
 }
+function abaCorpo(){
+  const c=[...S.corpo].sort((a,b)=>a.d-b.d), pesos=c.filter(x=>x.peso), cint=c.filter(x=>x.cintura), lim=Date.now()-7*864e5, v1=x=>x==null?"—":x.toFixed(1).replace(".",",");
+  const peso=media(pesos.filter(x=>x.d>=lim).map(x=>x.peso)), sono=media((S.sono||[]).filter(x=>x.t>=lim).map(x=>x.h)), uc=cint[cint.length-1], dc=cint.length>1?uc.cintura-cint[0].cintura:null;
+  return `<div><div class="reads num"><div><b>${v1(peso)}${peso!=null?" <small>kg</small>":""}</b>peso</div><div><b>${uc?kgFmt(uc.cintura)+" <small>cm</small>":"—"}</b>cintura</div><div><b${sono!=null?` style="color:${sono>=6?"var(--green)":"var(--red-hi)"}"`:""}>${v1(sono)}${sono!=null?" <small>h</small>":""}</b>sono</div></div>
+    <div class="small muted" style="margin-top:8px">Peso e sono: média dos últimos 7 dias.${sono==null?" Anote o sono no Início.":""}</div>${dc!=null?`<div class="small num" style="margin-top:4px;color:${dc<=0?"var(--green)":"var(--red-hi)"}">Cintura: ${dc>0?"+":""}${v1(dc)} cm desde o início</div>`:""}</div>
+    <div class="card stack"><h3>Anotar hoje</h3>
+      <div class="grid2">
+        <label class="field"><span class="lbl">Peso em jejum (kg)</span><input id="inPeso" inputmode="decimal" placeholder="84,0"></label>
+        <label class="field"><span class="lbl">Cintura no umbigo (cm)</span><input id="inCint" inputmode="decimal" placeholder="opcional"></label>
+      </div>
+      <button class="btn btn-red" data-act="medida">Salvar</button></div>
+    <div><div class="row between"><h3>Peso</h3><span class="small muted">${pesos.length} registros</span></div>${grafico(pesos.map(x=>[x.d,x.peso]),"kg")}</div>
+    ${cint.length?`<div><div class="row between"><h3>Cintura</h3><span class="small muted">${cint.length} registros</span></div>${grafico(cint.map(x=>[x.d,x.cintura]),"cm")}</div>`:""}
+    <p class="small muted" style="margin:0">Fotos de evolução entram na próxima versão.</p>`;
+}
+function abaTreinos(){
+  const F=S.sessoes.filter(s=>s.status==="feito");
+  return `${painelCiclo()}<div><h3>Seus treinos</h3><div class="small muted">${F.length} ${F.length===1?"treino concluído":"treinos concluídos"}${F.length>10?", aqui os 10 últimos":""}</div>
+    ${F.length?F.slice(-10).reverse().map(s=>`<button class="exl" data-act="sessao" data-id="${s.id}"><div class="badge">${esc(s.treino)}</div><div class="grow"><div class="nm">${esc(nomeTreino(s.treino))}</div><div class="small muted num">${DSEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)}, ${contaSeries(s)} séries</div></div><div class="vl num"><b>${durTxt(liquidoMs(s))}</b></div></button>`).join(""):`<p class="muted small">Seus treinos concluídos aparecem aqui, com data, horário e duração.</p>`}</div>`;
+}
+const nomeTreino = t => (PROTOCOLO.treinos[t]||PROTO_BASE.treinos[t]||{}).nome||"Treino "+t;
 function graficoEx(H, lib){
   const pts=H.slice(-12).map(h=>[h.d,h.top]);
   if(pts.length<2) return `<p class="muted small" style="margin:10px 0 0">O gráfico aparece a partir do 2º treino deste exercício.</p>`;
@@ -2609,7 +2672,7 @@ async function importar(txt){
 
 document.addEventListener("click",ev=>{
   const cp=ev.target.closest("[data-copy]"); if(cp){ try{ navigator.clipboard&&navigator.clipboard.writeText(cp.dataset.copy).catch(()=>{}); }catch(e){} return; }
-  const g=ev.target.closest("[data-go]"); if(g){ closeSheet(); return go(g.dataset.go); }
+  const g=ev.target.closest("[data-go]"); if(g){ closeSheet(); if(g.dataset.aba) evoAba=g.dataset.aba; return go(g.dataset.go); }
   const el=ev.target.closest("[data-act]"); if(!el) return;
   if(el.classList.contains("sheet-bg") && ev.target.closest("[data-stop]")) return;
   const d=el.dataset, a=ativa(); if(!actx||!(bipEl&&bipEl._ok)) destravaSom();
@@ -2729,6 +2792,9 @@ document.addEventListener("click",ev=>{
     case "relatorio": sheetRelatorio(28); break;
     case "ciclo": sheetCiclo(d.v); break;
     case "evoEx": sheetEvoEx(d.ex); break;
+    case "evoAba": evoAba=d.v; render(); break;
+    case "evoFil": evoFil=evoFil===d.v?null:d.v; render(); break;
+    case "evoTodos": evoTodos=true; render(); break;
     case "duvida": sheetDuvida(null); break;
     case "dvPerg": sheetDuvida(d.v); break;
     case "relPer": sheetRelatorio(+d.v); break;
