@@ -25,7 +25,7 @@
   --r:14px; --tab-h:64px;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation} /* sem zoom de dois toques; a pinça continua */
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -1367,12 +1367,13 @@ function ultSerie(a){
   return L.find(x=>x.e&&x.e.sobrar!=="—"&&x.z.sob==null)||null;
 }
 const SOBS=[["3","+3"],["2","+2"],["1","+1"],["0","0"]];
+const motOk=(m,t)=>m?`<div class="small" style="color:var(--green);margin-top:8px">Anotado: ${esc(extraNome(m,t).replace(/^\S+ /,""))}</div>`:"";
 function pergTreino(a,R){
   if(["exec","aqs","pausa"].includes(R.k)) return "";
   const u=ultSerie(a), pend=a.extraPend!=null&&a.extras&&a.extras[a.extraPend];
   if(u) return `<div class="perg"><b>Quantas repetições ainda aguentaria?</b><div class="small muted">${esc(EXS[u.id].n)}, série ${u.k+1}</div><div class="xchips">${SOBS.map(([v,l])=>`<button style="flex:1;font-size:18px" data-act="sob" data-ex="${u.id}" data-k="${u.k}" data-v="${v}">${l}</button>`).join("")}</div></div>`;
-  if(R.k==="extra"&&R.seg>=5) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(S.timer.xm,"timer")}</div>`;
-  if(R.k==="aqg"&&R.mais) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(a.aqgMot,"aqg")}</div>`;
+  if(R.k==="extra"&&R.seg>=5) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(S.timer.xm,"timer")}${motOk(S.timer.xm,S.timer.xt)}</div>`;
+  if(R.k==="aqg"&&R.mais) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(a.aqgMot,"aqg")}${motOk(a.aqgMot,a.aqgTxt)}</div>`;
   if(pend) return `<div class="perg"><div class="row between"><b>Os +${mmss((pend.fim-pend.ini)/1000)} extras foram de quê?</b><button class="pill" data-act="xPula">pular</button></div>${chipsExtra(null,"pend")}</div>`;
   return "";
 }
@@ -2157,7 +2158,7 @@ function marcaExtra(a,alvo,m,txt){
   if(alvo==="timer" && S.timer){ S.timer.xm=m; S.timer.xt=txt||""; }
   else if(alvo==="aqg" && a){ a.aqgMot=m; a.aqgTxt=txt||""; }
   else if(alvo==="pend" && a && a.extraPend!=null && a.extras[a.extraPend]){ const x=a.extras[a.extraPend]; x.motivo=m; x.txt=txt||""; a.extraPend=null; toast("Anotado: "+extraNome(m,txt)); }
-  save(); renderTimer(); if(alvo==="aqg") render();
+  save(); renderTimer(); if(view==="treino") render();   // redesenha para o motivo aparecer marcado
 }
 /* Cronômetro: baseado em horário absoluto (continua certo se o app for para segundo plano) */
 const descDe = e => (S.descPref||{})[e.id] ?? e.desc;
