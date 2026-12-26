@@ -128,7 +128,7 @@ h3{font-size:18px;font-weight:600}
 .dots i{width:12px;height:22px;border-radius:4px;background:var(--red)}
 .dots i.r{background:transparent;border:2px dashed var(--green)}
 .links{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px}
-.links button,.links a{color:var(--steel-hi);text-decoration:underline;text-underline-offset:3px}
+.links button,.links a,.links label{color:var(--steel-hi);text-decoration:underline;text-underline-offset:3px}
 
 /* Cronômetro */
 .timer{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));z-index:20;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,#1b0b0c,#120708);border-top:1px solid var(--red)}
@@ -166,7 +166,16 @@ nav.tabs svg{width:24px;height:24px}
 .slot .tag.bad{background:var(--red);color:#fff}
 .slot .rm{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff}
 .real{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.slot.wide{aspect-ratio:9/12}
+.slot.wide{aspect-ratio:9/14}
+.slot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.capa{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0c0c0d;color:#fff}
+.capa img{position:absolute;inset:0;opacity:.6}
+.capa i{position:relative;width:76px;height:76px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.capa i svg{width:40px;height:40px;stroke:#fff}.capa i path{fill:#fff}
+.capa b{position:relative;font-size:19px;text-shadow:0 1px 6px #000}
+.conta{align-self:center;text-align:center;font-size:15px;font-weight:600;color:var(--muted);margin-top:-8px}
+.conta.on{color:var(--green)}
+.xchips small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .addbig{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:2px dashed #3a3a40;border-radius:14px;text-align:center;padding:16px}
 .addv{display:block;padding:9px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;background:#0c0c0d;border-top:1px solid var(--line)}
 .cmp svg.anim{display:block;width:100%;height:100%;background:radial-gradient(90% 70% at 50% 40%,#1e1e22,#121214)}
@@ -693,8 +702,8 @@ function sheetSessao(id){
     <div class="reads num"><div><b>${durTxt(A.liquido*1000)}</b>de treino</div><div><b>${A.ex.length}</b>${A.ex.length===1?"exercício":"exercícios"}</div><div><b>${contaSeries(s)}</b>séries</div></div>
     <div>${A.liquido>60?`<div class="tbar" aria-hidden="true">${PT.map(p=>`<i style="flex:${(p[1]/tot).toFixed(4)};background:${p[2]}"></i>`).join("")}</div><div style="margin-top:6px">${PT.map(p=>kv(p[0],mmss(p[1]),p[2])).join("")}</div>`:""}
       <details><summary class="abre"><span>Mais sobre o tempo</span><i class="seta"></i></summary><div>
-        ${aqg>30000?kv("Aquecimento geral, antes do treino",durTxt(aqg)):""}
-        ${A.pausas>30?kv("Tempo contando as pausas",durTxt(A.bruto*1000))+kv("Pausas durante o treino",durTxt(A.pausas*1000)):""}
+        ${aqg>30000?kv("Bike ou esteira (fora do total)",durTxt(aqg)):""}
+        ${A.pausas>30?kv("Tempo contando as pausas",durTxt(A.bruto*1000))+kv("Pausas (fora do total)",durTxt(A.pausas*1000)):""}
         ${A.pz.map(p=>kv(`Pausa às ${horaBR(p.ini)}: ${esc(p.motivo)}${p.txt?" ("+esc(p.txt)+")":""}`,mmss((p.fim-p.ini)/1000))).join("")}
         ${Object.entries(T.por).map(([k,v])=>kv("Tempo extra: "+esc(k.replace(/^\S+ /,"")).toLowerCase(),mmss(v))).join("")}
         ${gT?kv("Mais demorado",esc(EXS[gT.id].n)+", "+mmss(gT.total)):""}
@@ -1057,10 +1066,10 @@ function heroInicio(a,nx,T,exs,series){
 /* ===================== TROCAR EXERCÍCIO ===================== */
 function baseDe(id){ for(const [t,T] of Object.entries(PROTOCOLO.treinos)) for(const a of T.ex){ if(((S.trocas||{})[a[0]]||a[0])===id) return {t,base:a[0]}; } return null; }
 function sheetTrocar(base,t){
-  const atual=(window._trCur||S.trocas[base]||base);
+  const atual=(window._trCur||S.trocas[base]||base), a=ativa(), hoje=a&&a.treino===t&&exSess(a).some(e=>e.base===base&&!exConcluido(a,e));
   openSheet(`<div class="stack"><div class="row between"><h2>🔄 Trocar exercício</h2><button class="pill" data-act="fechar">Fechar</button></div>
     <div class="small muted">${esc(EXS[atual].n)}</div><div class="lbl">Por quê?</div>
-    ${[["dor","😣 Dor ou desconforto"],["aparelho","🚫 Sem aparelho ou ocupado"],["dificil","🤷 Não consigo fazer direito"]].map(([k,l])=>`<button class="btn btn-ghost" data-act="trocaMot" data-base="${base}" data-t="${t}" data-v="${k}">${l}</button>`).join("")}
+    ${[...(hoje?[["ocupado","⏳ Está ocupado agora"]]:[]),["dor","😣 Dor ou desconforto"],["aparelho","🚫 Não tem esse aparelho"],["dificil","🤷 Não consigo fazer direito"]].map(([k,l])=>`<button class="btn btn-ghost" data-act="trocaMot" data-base="${base}" data-t="${t}" data-v="${k}">${l}</button>`).join("")}
   </div>`);
 }
 function sheetAlternativas(base,t,mot){
@@ -1084,7 +1093,7 @@ function trocar(base,novo,mot){
   const velho=window._trCur||S.trocas[base]||base, a=ativa(); window._trCur=null;
   if(novo===base) delete S.trocas[base]; else S.trocas[base]=novo;
   S.trocaMotivo=S.trocaMotivo||{}; if(mot) S.trocaMotivo[base]=mot; else delete S.trocaMotivo[base];
-  if(a) a.aqIni=null;
+  if(a){ a.aqIni=null; if(a.foco===velho) a.foco=novo; }
   if(a && a.log[velho] && !a.log[velho].sets.some(x=>x.feito)) delete a.log[velho];
   if(a && a.ex) a.ex.forEach(e=>{ if(e.base===base) mudaEx(e,novo); });
   save(); closeSheet(); render(); toast("Trocado: "+EXS[novo].n);
@@ -1105,11 +1114,12 @@ function trocarHoje(base,novo){
   const a=ativa(); if(!a) return closeSheet();
   a.ex=exSess(a).map(e=>({...e})); const e=a.ex.find(x=>x.base===base); if(!e) return closeSheet();
   if(a.log[e.id] && !a.log[e.id].sets.some(x=>x.feito)) delete a.log[e.id];
+  if(a.foco===e.id) a.foco=novo; a.aqIni=null; a.serieIni=null;
   mudaEx(e,novo); save(); closeSheet(); render(); toast("Só hoje: "+EXS[novo].n);
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "4.6";
+const APP_VERSAO = "4.7";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1355,7 +1365,7 @@ function relogio(a){
   if(t){ const r=(t.fim-n)/1000; return r>0?{k:"desc",rot:"Descanso",seg:r,sub:"de "+mmss(t.total),fr:r/t.total}:{k:"extra",rot:"Tempo extra",seg:-r,mais:1,sub:"descanso acabou, pode ir",fr:1}; }
   if(!e) return {k:"fim",rot:"Treino completo",seg:liquidoMs(a)/1000,sub:"tempo de treino",fr:1};
   if(a.serieIni){ const d=(n-a.serieIni)/1000; return {k:"exec",rot:`Série ${proxK(a,e)+1} de ${e.series}`,seg:d,sub:"fazendo agora",fr:(d%60)/60}; }
-  return {k:"pronto",rot:"Pronto",seg:0,sub:proxAq(a,e)>=0?aqCarga(a,e,proxAq(a,e)):e.par&&papelDupla(exSess(a),e)==="B"?"dupla: vá direto, sem descanso":"toque em começar",fr:0};
+  return {k:"pronto",rot:"Preparando",seg:Math.max(0,(n-Math.max(ultimaAcao(a),a.restFim||0))/1000),sub:proxAq(a,e)>=0?aqCarga(a,e,proxAq(a,e)):e.par&&papelDupla(exSess(a),e)==="B"?"dupla: vá direto, sem descanso":"toque em começar",fr:0};
 }
 const relTxt=R=>(R.mais?"+":"")+(R.k==="fim"?durTxt(R.seg*1000):mmss(R.k==="desc"?Math.ceil(R.seg):Math.floor(R.seg)));
 /* última série feita, para perguntar quantas ainda aguentaria (vale também para a última do exercício) */
@@ -1369,15 +1379,16 @@ function ultSerie(a){
 const SOBS=[["3","+3"],["2","+2"],["1","+1"],["0","0"]];
 const motOk=(m,t)=>m?`<div class="small" style="color:var(--green);margin-top:8px">Anotado: ${esc(extraNome(m,t).replace(/^\S+ /,""))}</div>`:"";
 function pergTreino(a,R){
-  if(["exec","aqs","pausa"].includes(R.k)) return "";
+  const pp=a.perguntaParado, fora=["exec","aqs","pausa"].includes(R.k);
+  if(pp||fora) return "";
   const u=ultSerie(a), pend=a.extraPend!=null&&a.extras&&a.extras[a.extraPend];
   if(u) return `<div class="perg"><b>Quantas repetições ainda aguentaria?</b><div class="small muted">${esc(EXS[u.id].n)}, série ${u.k+1}</div><div class="xchips">${SOBS.map(([v,l])=>`<button style="flex:1;font-size:18px" data-act="sob" data-ex="${u.id}" data-k="${u.k}" data-v="${v}">${l}</button>`).join("")}</div></div>`;
-  if(R.k==="extra"&&R.seg>=5) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(S.timer.xm,"timer")}${motOk(S.timer.xm,S.timer.xt)}</div>`;
-  if(R.k==="aqg"&&R.mais) return `<div class="perg"><b>Esse tempo extra é de quê?</b>${chipsExtra(a.aqgMot,"aqg")}${motOk(a.aqgMot,a.aqgTxt)}</div>`;
-  if(pend) return `<div class="perg"><div class="row between"><b>Os +${mmss((pend.fim-pend.ini)/1000)} extras foram de quê?</b><button class="pill" data-act="xPula">pular</button></div>${chipsExtra(null,"pend")}</div>`;
+  if(R.k==="extra"&&R.seg>=5) return `<div class="perg"><b>Esse tempo extra é de quê?</b><div class="small muted">Só para anotar. Não muda o tempo.</div>${chipsExtra(S.timer.xm,"timer")}${motOk(S.timer.xm,S.timer.xt)}</div>`;
+  if(R.k==="aqg"&&R.mais) return `<div class="perg"><b>Esse tempo extra é de quê?</b><div class="small muted">Só para anotar. Não muda o tempo.</div>${chipsExtra(a.aqgMot,"aqg")}${motOk(a.aqgMot,a.aqgTxt)}</div>`;
+  if(pend) return `<div class="perg"><div class="row between"><b>Os +${mmss((pend.fim-pend.ini)/1000)} extras foram de quê?</b><button class="pill" data-act="xPula">pular</button></div><div class="small muted">Só para anotar. Não muda o tempo.</div>${chipsExtra(null,"pend")}</div>`;
   return "";
 }
-const chaveRel=(a,R)=>[R.k,R.mais&&R.seg>=5?1:0,focoEx(a)?.id,(u=>u?u.id+u.k:"")(ultSerie(a)),a.extraPend??""].join("|");
+const chaveRel=(a,R)=>[R.k,R.mais&&R.seg>=5?1:0,focoEx(a)?.id,(u=>u?u.id+u.k:"")(ultSerie(a)),a.extraPend??"",a.perguntaParado?Math.floor((fimParado(a)-a.perguntaParado.desde)/6e4):""].join("|");
 const icoMM=m=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14${m?"M12 5v14":""}"/></svg>`;
 const ctl=(rot,f,passo,attr,val,ph)=>`<label class="ctl"><span>${rot}</span><div><button type="button" data-act="ckPasso" data-f="${f}" data-d="${-passo}" aria-label="Diminuir ${rot}">${icoMM(0)}</button><input inputmode="${f==="kg"?"decimal":"numeric"}" aria-label="${rot}" ${attr} value="${val??""}" placeholder="${ph}"><button type="button" data-act="ckPasso" data-f="${f}" data-d="${passo}" aria-label="Aumentar ${rot}">${icoMM(1)}</button></div></label>`;
 const rotKg=lib=>lib.u==="kg/halter"?"Kg por halter":lib.lk?"Kg por lado":"Kg";
@@ -1388,14 +1399,18 @@ function lanes(a,e){
       :`<div class="lane num ${k===at?"on":"no"}"><b>Série ${k+1}</b><span class="an">${an}</span><span class="hj">${k===at?"Agora":"A fazer"}</span><span></span></div>`+(k===at&&!a.serieIni&&!a.pausa&&EXS[e.id].u!=="seg"?`<button class="lane" style="display:block;color:var(--steel-hi);font-size:15px;text-decoration:underline;text-underline-offset:3px" data-act="serie" data-ex="${e.id}" data-k="${k}">Já fiz a série ${k+1}, só marcar</button>`:""); }
   return `<div class="lanes"><div class="lane h"><span></span><span>Da última vez</span><span>Hoje</span><span></span></div>${h}</div>`;
 }
+/* diz em qualquer momento se o relógio está entrando no total do treino */
+const contaTxt=R=>R.k==="fim"?"":["aqg","pausa"].includes(R.k)?`<div class="conta">Fora do tempo do treino</div>`:`<div class="conta on">Contando no tempo do treino</div>`;
+/* a pergunta do tempo parado fica em cima do relógio, inteira à vista */
+const pergParado=(a,R)=>a.perguntaParado&&R.k!=="pausa"&&!(["exec","aqs"].includes(R.k)&&fimParado(a)<Date.now()-1000)?`<div class="perg" style="border-color:#F5A524">${paradoHtml(a)}</div>`:"";
 function painelRel(a){
   const R=relogio(a), aj=R.k==="desc"?`<div class="aj"><button data-act="menos15" aria-label="Menos 15 segundos">−15 s</button><button data-act="mais15" aria-label="Mais 15 segundos">+15 s</button></div>`:"";
   window._ckKey=chaveRel(a,R);
-  return `<div class="rel ${R.k}" id="rel" role="timer" aria-label="${R.rot}">${RELSVG}<div class="c"><div class="rot">${R.rot}</div><div class="tt num" id="relT">${relTxt(R)}</div><div class="sb">${esc(R.sub)}</div></div>${aj}</div>${pergTreino(a,R)}`;
+  return `${pergParado(a,R)}<div class="rel ${R.k}" id="rel" role="timer" aria-label="${R.rot}">${RELSVG}<div class="c"><div class="rot">${R.rot}</div><div class="tt num" id="relT">${relTxt(R)}</div><div class="sb">${esc(R.sub)}</div></div>${aj}</div>${contaTxt(R)}${pergTreino(a,R)}`;
 }
 function painelEx(a){
   const e=focoEx(a), R=relogio(a); if(!e||R.k==="aqg") return "";
-  const exs=exSess(a), i=exs.indexOf(e), lib=EXS[e.id], r=a.log[e.id]||{sets:[]}, k=proxK(a,e), st=r.sets[k]||{}, prev=anterior(e.id,a.id), p=prev&&prev.sets[k], sg=sugestao(e,k,prev,r.sets), papel=papelDupla(exs,e), par=parNome(a.treino,e), un=lib.u==="seg"?" segundos":" repetições";
+  const exs=exSess(a), i=exs.indexOf(e), lib=EXS[e.id], r=a.log[e.id]||{sets:[]}, k=proxK(a,e), st=r.sets[k]||{}, prev=anterior(e.id,a.id), p=prev&&prev.sets[k], sg=sugestao(e,k,prev,r.sets), papel=papelDupla(exs,e), op=e.par&&exs.find(x=>x.par===e.par&&x!==e), par=op?EXS[op.id].n:null, un=lib.u==="seg"?" segundos":" repetições";
   const at=`data-ex="${e.id}" data-k="${k}"`, u=grupoRod(e.id)&&ultimoDoGrupo(e.id), t=S.timer;
   return `${R.k==="aqs"||proxAq(a,e)>=0?`<div class="small muted">Carga da série 1, depois do aquecimento:</div>`:""}${lib.u==="seg"?"":`<div class="ctls">${semCargaEx(lib)?"":ctl(rotKg(lib),"kg",lib.inc||1,`data-f="kg" ${at}`,st.kg,sg&&sg.kg!=null?sg.kg:p?p.kg:"?")}${ctl("Repetições","reps",1,`data-f="reps" ${at}`,st.reps,sg?sg.reps:e.max)}</div>`}
     <div class="small num" style="color:var(--steel-hi)">Meta: ${e.min} a ${e.max}${un}${lib.lado?" cada lado":""} · descanso ${descDe(e)?mmss(descDe(e)):"só depois do 2º da dupla"}${sg&&sg.txt?` · <span style="color:${sg.up?"var(--green)":sg.down?"var(--red-hi)":"inherit"}">${sg.txt}</span>`:""}</div>
@@ -1555,13 +1570,35 @@ function sheetCrono(id,k){
     if(sec>=c.min&&!c.b1){ c.b1=true; bip(); } if(sec>=c.max&&!c.b2){ c.b2=true; bip(); }
   },200);
 }
-/* aparelho ocupado: o exercício (e o par dele) vai para o fim da lista de hoje, sem sumir */
+/* aparelho ocupado: o exercício (e o par dele) vai para o fim da lista de hoje, sem sumir, e o app segue para o próximo */
+const grupoDupla=(l,e)=>e.par?l.filter(x=>x.par===e.par):[e];
+function proxSemGrupo(a,id){   // o que ele faz agora se este (e a dupla dele) ficar para depois
+  const l=exSess(a), e=l.find(x=>x.id===id), g=e?grupoDupla(l,e):[];
+  return l.find(x=>!g.includes(x)&&!exConcluido(a,x))||null;
+}
 function moverFim(a,id){
-  const l=exSess(a).map(e=>({...e})), e=l.find(x=>x.id===id); if(!e) return false;
-  const grupo=e.par?l.filter(x=>x.par===e.par):[e], resto=l.filter(x=>!grupo.includes(x));
-  if(!resto.some(x=>!exConcluido(a,x))){ toast("Ele é o último que falta: espere liberar ou use 🔄 Trocar"); return false; }
-  a.ex=[...resto,...grupo]; const r=logEx(a,id); r.ocupado=(r.ocupado||0)+1; a.aqIni=null;
+  const px=proxSemGrupo(a,id); if(!px) return false;
+  const l=exSess(a).map(e=>({...e})), grupo=grupoDupla(l,l.find(x=>x.id===id));
+  a.ex=[...l.filter(x=>!grupo.includes(x)),...grupo]; const r=logEx(a,id); r.ocupado=(r.ocupado||0)+1;
+  a.foco=px.id; a.aqIni=null; a.serieIni=null;
+  if(S.timer&&grupo.some(x=>x.id===S.timer.proxId)){ S.timer.prox=EXS[px.id].n; S.timer.proxId=px.id; }
   grupo.forEach(x=>{ S.abertos[a.id+x.id]=false; }); return true;
+}
+function deixaDepois(a,id){
+  const l=exSess(a), e=l.find(x=>x.id===id); if(!e) return closeSheet(); const dupla=grupoDupla(l,e).length>1;
+  if(!moverFim(a,id)) return sheetOcupado(id);
+  save(); closeSheet(); render(); renderTimer(); window.scrollTo(0,0); toast(dupla?"A dupla ficou para o fim":"Ficou para o fim");
+}
+function sheetOcupado(id){
+  const a=ativa(), l=exSess(a), e=l.find(x=>x.id===id); if(!e) return closeSheet();
+  const par=grupoDupla(l,e).find(x=>x!==e), px=proxSemGrupo(a,id), pp=px&&grupoDupla(l,px).find(x=>x!==px&&!exConcluido(a,x)), no=new Set(l.map(x=>x.id));
+  const ops=[e.base,...(ALT[e.base]||[])].filter(c=>c!==id&&EXS[c]&&!no.has(c)).slice(0,4);
+  openSheet(`<div class="stack"><div class="row between"><h2>⏳ Aparelho ocupado</h2><button class="pill" data-act="fechar">Fechar</button></div>
+    <div class="small muted">${esc(EXS[id].n)}${par?`, em dupla com ${esc(EXS[par.id].n)}`:""}</div>
+    ${px?`<button class="btn btn-green" style="height:auto;padding:12px 14px;flex-direction:column;gap:2px" data-act="ocupDepois" data-ex="${id}"><span>${par?"Deixar a dupla para depois":"Deixar para depois"}</span><span class="small" style="font-weight:500">Agora: ${esc(EXS[px.id].n)}${pp?" + "+esc(EXS[pp.id].n):""}</span></button>`
+      :`<div class="cue bad"><b>!</b><span>${par?"Esta dupla é a última":"Este é o último exercício"} que falta. Espere liberar ou troque só hoje.</span></div>`}
+    ${ops.length?`<div class="lbl">${px?"Ou troque":"Troque"} só hoje</div><div class="card list">${ops.map(c=>`<button class="li" data-act="trocaHoje" data-base="${e.base}" data-v="${c}"><div class="thumb" style="width:48px;height:56px;border-radius:10px;background:var(--surface2);overflow:hidden;flex:none">${animThumb(c)}</div><div class="grow"><b>${esc(EXS[c].n)}</b><div class="small muted">${esc(EXS[c].e)}</div></div></button>`).join("")}</div>`:""}
+  </div>`);
 }
 function exConcluido(a,e){ const r=a.log[e.id]; return r && (r.pulou || r.sets.filter(x=>x.feito).length>=e.series); }
 function semCargaEx(lib){ return lib.u==="rep"||lib.u==="seg"; }
@@ -1613,13 +1650,8 @@ function sheetLib(id){
     <div class="small muted">${esc(x.m)} · ${esc(x.e)}</div>
     <div class="cmp">${["ok","bad"].map(m=>`<figure class="${m}"><div class="slot">${x.anim?`<svg class="anim" viewBox="0 0 200 260" data-anim="${x.anim}" data-mode="${m}" role="img" aria-label="${m==="ok"?"Execução correta":"Execução errada"}"></svg>`:`<div class="vid sm">${I.play}</div>`}</div><figcaption>${m==="ok"?"✓ Certo":"✕ Errado"}${(m==="ok"?x.okTag:x.badTag)?`<small>${esc(m==="ok"?x.okTag:x.badTag)}</small>`:""}</figcaption></figure>`).join("")}</div>
     <div class="lbl">🎥 Vídeo real</div>
-    <figure class="real"><div class="slot wide" id="slot-real"><label class="addbig"><input type="file" accept="video/*,image/*" data-midia="${id}:real" hidden><span style="font-size:30px">📹</span><b>Adicionar vídeo</b><span class="small muted">da galeria do iPhone · fica só neste aparelho</span></label></div></figure>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <a class="btn btn-red" style="flex:1 1 100%;font-size:18px" href="${VURL[id]?VURL[id]:YT[id]?"https://www.youtube.com/shorts/"+YT[id]:YTQ[id]?"https://www.youtube.com/results?search_query="+encodeURIComponent(YTQ[id]):"https://musclewiki.com/exercise/"+MW[id]}" target="_blank" rel="noopener">▶ ${YTQ[id]&&!YT[id]&&!VURL[id]?"Buscar vídeo real":"Ver vídeo real"} ${YT[id]||VURL[id]?"🟢🔴":"deste exercício"}</a>
-      ${YT2[id]?`<a class="btn btn-ghost" style="flex:1 1 100%;font-size:16px" href="${YT2[id].u}" target="_blank" rel="noopener">▶ 2ª opção · ${esc(YT2[id].l)}</a>`:""}
-      ${S.ig?.[id]?`<a class="btn btn-ghost" style="width:auto;flex:1;font-size:16px" href="${esc(S.ig[id])}" target="_blank" rel="noopener">📸 Ver no Instagram</a>`:""}
-      <button class="btn btn-ghost" style="width:auto;flex:1;font-size:16px" data-act="iglink" data-ex="${id}">📸 ${S.ig?.[id]?"Trocar link do Instagram":"Salvar link do Instagram"}</button>
-    </div>
+    <figure class="real"><div class="slot wide" id="slot-real"></div></figure>
+    <div class="stack" style="gap:8px" id="vidCtl"></div>
     ${(()=>{const b=baseDe(id); return b?`<button class="btn btn-ghost" data-act="trocar" data-base="${b.base}" data-t="${b.t}">🔄 Trocar este exercício no treino</button>`:"";})()}
     <div class="lbl">❓ Tirar dúvida</div>
     ${historicoEx(id).length?cardVeredito(veredito(id)):""}
@@ -1630,7 +1662,7 @@ function sheetLib(id){
     ${x.bad.map(t=>`<div class="cue bad"><b>✕</b><span>${esc(t)}</span></div>`).join("")}
     ${h.length?`<div class="lbl">Seu histórico</div><div class="card list" style="padding:4px 14px">${h.slice(-5).reverse().map(s=>`<div class="li small num"><span class="muted" style="width:52px">${dataBR(s.d)}</span><span class="grow">${s.sets.map(z=>x.u==="rep"||x.u==="seg"?z.reps:z.kg+"×"+z.reps).join(" · ")}</span></div>`).join("")}</div>`:""}
   </div>`);
-  carregaMidia(id);
+  pintaVid(id,0,null); carregaMidia(id);
 }
 /* ===== Vídeos do próprio usuário: ficam só neste aparelho (IndexedDB) ===== */
 const DB = { db:null,
@@ -1641,15 +1673,37 @@ const DB = { db:null,
 };
 let urls=[];
 async function carregaMidia(id){
+  let b=null; try{ b=await DB.get(id+":real"); }catch(e){}
+  if(b && window._vid&&window._vid.id===id && $("#slot-real")) pintaVid(id,"meu",b);
+}
+/* Vídeos que tocam dentro do quadrado (player oficial do YouTube ou do TikTok; nada é copiado) */
+const ytDe=(v,l)=>({u:"https://www.youtube.com/shorts/"+v,capa:`https://i.ytimg.com/vi/${v}/oardefault.jpg`,l,app:"YouTube",e:`https://www.youtube.com/embed/${v}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${v}&rel=0`});
+function vidsDe(id){
+  const L=[], y2=YT2[id]&&(YT2[id].u.match(/shorts\/([\w-]{11})/)||[])[1];
+  if(VURL[id]) L.push({u:VURL[id],l:"Vídeo 1",app:"TikTok",e:`https://www.tiktok.com/player/v1/${VURL[id].split("/").pop()}?autoplay=1&muted=1&loop=1&rel=0`});
+  else if(YT[id]) L.push(ytDe(YT[id],"Vídeo 1"));
+  if(y2) L.push(ytDe(y2,YT2[id].l));
+  return L;
+}
+/* k: número do vídeo, ou "meu" para o vídeo que ele gravou */
+function pintaVid(id,k,meu){
+  const slot=$("#slot-real"), ctl=$("#vidCtl"); if(!slot||!ctl) return;
+  const V=vidsDe(id), v=V[k], link=YT2[id]&&V.length<2&&YT2[id]; window._vid={id,k,meu};
   urls.forEach(u=>URL.revokeObjectURL(u)); urls=[];
-  for(const m of ["real"]){
-    let b=null; try{ b=await DB.get(id+":"+m); }catch(e){}
-    const slot=document.getElementById("slot-"+m), lbl=document.getElementById("lbl-"+m); if(!slot) continue;
-    if(b){ const u=URL.createObjectURL(b); urls.push(u);
-      slot.innerHTML = (b.type||"").startsWith("image/") ? `<img src="${u}" alt="">` : `<video src="${u}" autoplay muted loop playsinline></video>`;
-      slot.insertAdjacentHTML("beforeend",`<button class="rm" data-act="rmMidia" data-k="${id}:${m}" aria-label="Remover vídeo">✕</button>`);
-    }
-  }
+  if(k==="meu"){ const u=URL.createObjectURL(meu); urls.push(u);
+    slot.innerHTML=((meu.type||"").startsWith("image/")?`<img src="${u}" alt="">`:`<video src="${u}" autoplay muted loop playsinline></video>`)+`<button class="rm" data-act="rmMidia" data-k="${id}:real" aria-label="Remover vídeo">✕</button>`; }
+  else slot.innerHTML=v?`<button class="capa" data-act="vidToca">${v.capa?`<img src="${v.capa}" alt="" onerror="this.remove()">`:""}<i>${I.play}</i><b>Assistir aqui</b></button>`:"";
+  const abas=[...V.map((x,i)=>[i,x.l]),...(meu?[["meu","Meu vídeo"]]:[])];
+  ctl.innerHTML=`${abas.length>1?`<div class="xchips" style="margin:0">${abas.map(([i,l])=>`<button class="${i===k?"on":""}" data-act="vidAba" data-v="${i}">${esc(l)}</button>`).join("")}</div>`:""}
+    ${v?`<a class="btn btn-ghost" style="font-size:17px" href="${v.u}" target="_blank" rel="noopener">Abrir no ${v.app}, tela cheia</a>`:""}
+    ${link?`<a class="btn btn-ghost" style="font-size:16px" href="${link.u}" target="_blank" rel="noopener">2ª opção: ${esc(link.l)}</a>`:""}
+    ${S.ig?.[id]?`<a class="btn btn-ghost" style="font-size:16px" href="${esc(S.ig[id])}" target="_blank" rel="noopener">Ver no Instagram</a>`:""}
+    <div class="links" style="margin:0"><label>${meu?"Trocar meu vídeo":"Colocar meu vídeo"}<input type="file" accept="video/*,image/*" data-midia="${id}:real" hidden></label><button data-act="iglink" data-ex="${id}">${S.ig?.[id]?"Trocar link do Instagram":"Salvar link do Instagram"}</button></div>`;
+}
+function tocaVid(){
+  const c=window._vid, v=c&&vidsDe(c.id)[c.k], slot=$("#slot-real"); if(!v||!slot) return;
+  if(navigator.onLine===false) return toast("Sem internet agora. Veja o certo e o errado aqui em cima.");
+  slot.innerHTML=`<iframe src="${v.e}" title="Vídeo do exercício" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
 function historicoEx(id){ return S.sessoes.filter(s=>s.log[id]?.sets.some(z=>z.feito)).map(s=>({d:s.inicio,sets:s.log[id].sets.filter(z=>z.feito)})); }
 
@@ -2079,7 +2133,7 @@ const aqGeralMs = s => s.treinoIni ? s.treinoIni-s.inicio : 0;
 const comecaTreino = a => { if(a && !a.treinoIni){ const n=Date.now(); a.treinoIni=n; registraExtra(a,a.inicio+300e3,n,a.aqgMot,a.aqgTxt,"aqGeral",null); } };
 const liquidoMs = s => Math.max(0, brutoMs(s)-pausasMs(s, s.fim));
 function ultimaAcao(a){
-  let t=a.inicio; for(const [id,r] of Object.entries(a.log)){ (r.sets||[]).forEach(z=>{ if(z.t) t=Math.max(t,z.t); if(z.ti) t=Math.max(t,z.ti); }); if(r.ini) t=Math.max(t,r.ini); }
+  let t=a.treinoIni||a.inicio; for(const [id,r] of Object.entries(a.log)){ (r.sets||[]).forEach(z=>{ if(z.t) t=Math.max(t,z.t); if(z.ti) t=Math.max(t,z.ti); }); if(r.ini) t=Math.max(t,r.ini); }
   Object.values(a.aq||{}).forEach(l=>l.forEach(x=>{ if(x) t=Math.max(t,x); })); (a.pausas||[]).forEach(p=>t=Math.max(t,p.fim)); if(a.serieIni) t=Math.max(t,a.serieIni); if(a.aqIni) t=Math.max(t,a.aqIni.t);
   return t;
 }
@@ -2096,11 +2150,13 @@ function checaEsquecido(){
   return true;
 }
 function sheetInicio(){
-  const a=ativa(); if(!a) return; const d=new Date(a.inicio), hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-  openSheet(`<div class="stack"><div class="row between"><h2>⏰ Hora de início</h2><button class="pill" data-act="fechar">Fechar</button></div>
-    <div class="small muted">Apertou "Iniciar" mas começou depois? Coloque a hora certa e o tempo é recalculado.</div>
-    <input type="time" id="hIni" value="${hh}" style="height:56px;font-size:24px;border-radius:12px;border:1px solid var(--line);background:#0c0c0d;color:var(--fg);padding:0 14px">
-    <button class="btn btn-red" data-act="iniSalvar">Salvar</button></div>`);
+  const a=ativa(); if(!a) return; const d=new Date(a.treinoIni||a.inicio), hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  const L=(l,s,v)=>`<div class="kv num"><span style="display:block">${l}${s?`<small class="muted" style="display:block">${s}</small>`:""}</span><b>${v}</b></div>`;
+  openSheet(`<div class="stack"><div class="row between"><h2>⏱ Tempo do treino</h2><button class="pill" data-act="fechar">Fechar</button></div>
+    <div><div class="lbl" style="color:var(--green)">✓ Entra no total</div>${L("Treino até agora","séries, descanso, aquecimento com peso e montar aparelho",a.treinoIni?mmss(liquidoMs(a)/1000):"0:00")}</div>
+    <div><div class="lbl">✕ Fica de fora</div>${L("Bike ou esteira","até você tocar em Terminei a bike",mmss((a.treinoIni?aqGeralMs(a):Date.now()-a.inicio)/1000))}${L("Pausas","quando você toca em Pausar",mmss((a.treinoIni?pausasMs(a):0)/1000))}</div>
+    <label class="field"><span class="lbl">${a.treinoIni?"Começou a contar às":"Hora em que você chegou"}</span><input type="time" id="hIni" value="${hh}" style="height:56px;font-size:24px;border-radius:12px;border:1px solid var(--line);background:#0c0c0d;color:var(--fg);padding:0 14px"></label>
+    <button class="btn btn-red" data-act="iniSalvar">Corrigir a hora</button></div>`);
 }
 function sheetPausa(){
   const a=ativa(); if(!a) return; window._pz=window._pz||{motivo:"Conversa"};
@@ -2178,12 +2234,11 @@ function fechaTimer(acao){
 }
 function renderTimer(){
   const el=$("#timer"), t=S.timer, a=ativa();
-  if(a && view==="treino" && !a.perguntaParado){ dockTreino(a); if(t && Date.now()>=t.fim) avisaFim(t); return; }
+  if(a && view==="treino"){ dockTreino(a); if(t && Date.now()>=t.fim) avisaFim(t); return; }
   el.dataset.key="";
   if(a && a.pausa){ const d=(Date.now()-a.pausa.ini)/1000;
     el.innerHTML=`<div class="timer pz" role="timer"><div class="in"><div class="t num">${mmss(d)}</div><div class="grow small"><div class="lbl" style="color:#f59e0b">⏸ Treino interrompido</div><div class="ellip muted">${esc(a.pausa.motivo)}${a.pausa.txt?" · "+esc(a.pausa.txt):""}</div></div><button class="tb" style="border-color:#f59e0b" data-act="pzFim">▶ Voltar ao treino</button></div></div>`; return; }
-  if(a && a.perguntaParado){ const m=Math.round((Date.now()-a.perguntaParado.desde)/60000);
-    el.innerHTML=`<div class="timer pz"><div class="in"><div class="grow small"><div class="lbl" style="color:#f59e0b">Parado há ${m} min</div><div class="muted">Foi uma interrupção? Desconto do tempo de treino.</div></div><button class="tb" data-act="paradoSim">⏸ Sim</button><button class="tb" data-act="paradoNao">Não</button></div></div>`; return; }
+  if(a && a.perguntaParado){ el.innerHTML=`<div class="timer pz"><div class="perg" style="margin:0;border:0;padding:0;background:none">${paradoHtml(a)}</div></div>`; return; }
   const pend = a && a.extraPend!=null && a.extras && a.extras[a.extraPend];
   const pendRow = pend ? `<div class="xrow"><div class="xq">⏱ Os <b>+${mmss((pend.fim-pend.ini)/1000)}</b> além do ${pend.tipo==="aqGeral"?"aquecimento":"descanso"} foram de quê? <button class="pill" data-act="xPula">pular</button></div>${chipsExtra(null,"pend")}</div>` : "";
   if(!t){ el.innerHTML = pend ? `<div class="timer pz"><div class="xrow" style="margin-top:-8px">${pendRow}</div></div>` : ""; return; }
@@ -2197,6 +2252,19 @@ function renderTimer(){
     <button class="tb" style="${over?"border-color:var(--green);color:var(--green)":""}" ${pq>=0?`data-act="aqIni" data-ex="${fe.id}" data-k="${pq}"`:`data-act="${t.prox&&t.proxId?"timerProx":t.prox?"timerFecha":"timerSerie"}"`}>▶ Começar ${pq>=0?"aquecimento":t.prox?"exercício":"série"}</button>
   </div>${over&&-rest>=5?`<div class="xrow"><div class="small muted" style="margin-top:6px">Tempo extra é de quê?</div>${chipsExtra(t.xm,"timer")}</div>`:pend?pendRow:""}</div>`;
   if(over) avisaFim(t);
+}
+/* ficou parado sem pausar: o trecho termina na primeira coisa que ele fez depois (ou agora) */
+const paradoIni=a=>a.perguntaParado.desde+150e3;   // os primeiros 2:30 são descanso normal
+function fimParado(a){
+  const T=[Date.now(),a.serieIni,a.aqIni&&a.aqIni.t,a.pausa&&a.pausa.ini,...(a.pausas||[]).map(p=>p.ini)];
+  Object.values(a.log).forEach(r=>{ T.push(r.ini); (r.sets||[]).forEach(z=>{ if(z&&z.feito) T.push(z.ti||z.t); }); });
+  Object.values(a.aq||{}).forEach(l=>(l||[]).forEach(x=>T.push(x)));
+  return Math.min(...T.filter(x=>x&&x>a.perguntaParado.desde+1000));
+}
+function paradoHtml(a){
+  const f=fimParado(a), tira=Math.max(0,f-paradoIni(a)), tot=liquidoMs(a), min=ms=>Math.max(1,Math.round(ms/6e4))+" min";
+  return `<b>Você ficou ${min(f-a.perguntaParado.desde)} sem marcar nada</b><div class="small muted">Esse tempo foi treino?</div>
+    <div class="xchips"><button style="flex:1;min-height:52px" data-act="paradoNao">Sim, deixar<small>total ${min(tot)}</small></button><button style="flex:1;min-height:52px" data-act="paradoSim">Não, tirar ${min(tira)}<small>total ${Math.max(1,Math.round(tot/6e4)-Math.max(1,Math.round(tira/6e4)))} min</small></button></div>`;
 }
 function checaParado(a){
   if(a.pausa || a.perguntaParado || !a.treinoIni) return;
@@ -2703,7 +2771,7 @@ document.addEventListener("click",ev=>{
       save(); render(); break; }
     case "sob": logEx(a,d.ex).sets[+d.k].sob=d.v; save(); render(); toast("Anotado"); break;
     case "pular": confirmar("Pular exercício?","Por quê?",`<button class="btn btn-green" data-act="pularMotivo" data-ex="${d.ex}" data-v="Aparelho ocupado">⏳ Aparelho ocupado <span class="small">· volta no fim do treino</span></button>`+["Dor ou desconforto","Sem tempo","Outro"].map(m=>`<button class="btn btn-ghost" data-act="pularMotivo" data-ex="${d.ex}" data-v="${m}">${m} <span class="small muted">· não faz hoje</span></button>`).join("")); break;
-    case "pularMotivo": if(d.v==="Aparelho ocupado"){ closeSheet(); if(moverFim(a,d.ex)){ save(); toast("⏳ Foi para o fim do treino"); } render(); break; }
+    case "pularMotivo": if(d.v==="Aparelho ocupado"){ deixaDepois(a,d.ex); break; }
       logEx(a,d.ex).pulou=d.v; a.aqIni=null; save(); closeSheet(); if(d.v==="Dor ou desconforto") toast("Dor forte ou estranha: pare e procure avaliação."); render(); break;
     case "despular": logEx(a,d.ex).pulou=null; save(); render(); break;
     case "finalizar": finalizar(); break;
@@ -2730,14 +2798,15 @@ document.addEventListener("click",ev=>{
     case "atalhoTeste": abreAtalho(10); break;
     case "bkAgora": closeSheet(); go("perfil"); setTimeout(()=>exportar(),300); break;
     case "bkDepois": S.bkAdiado=Date.now(); save(); closeSheet(); break;
-    case "iniSalvar": { const v=$("#hIni").value; if(v){ const [h,m]=v.split(":").map(Number), d=new Date(a.inicio); d.setHours(h,m,0,0); if(d.getTime()>Date.now()) return toast("Essa hora ainda não chegou"); a.inicio=d.getTime(); save(); closeSheet(); render(); toast("Início ajustado para "+v); } break; }
+    case "iniSalvar": { const v=$("#hIni").value; if(v){ const [h,m]=v.split(":").map(Number), d=new Date(a.treinoIni||a.inicio); d.setHours(h,m,0,0); const n=d.getTime(); if(n>Date.now()) return toast("Essa hora ainda não chegou");
+      if(a.treinoIni){ const p1=Math.min(...Object.values(a.log).flatMap(r=>[r.ini?{feito:1,t:r.ini}:null,...(r.sets||[])].filter(z=>z&&z.feito).map(z=>z.ti||z.t)),...Object.values(a.aq||{}).flat().filter(Boolean)); if(n>p1) return toast("Coloque antes das "+horaBR(p1)+", quando você começou o 1º exercício"); a.treinoIni=n; a.inicio=Math.min(a.inicio,n); } else a.inicio=n; save(); closeSheet(); render(); toast("Início ajustado para "+v); } break; }
     case "pausa": window._pz={motivo:"Conversa"}; sheetPausa(); break;
     case "pzSel": { window._pz.motivo=d.v; const tx=$("#pzTxt")?.value||""; sheetPausa(); $("#pzTxt").value=tx; break; }
     case "pzIni": if(S.timer && Date.now()>S.timer.fim) registraExtra(a,S.timer.fim,Date.now(),S.timer.xm,S.timer.xt,S.timer.tipo,S.timer.proxId||S.timer.id); a.pausa={ini:Date.now(),motivo:window._pz.motivo,txt:($("#pzTxt")?.value||"").trim()}; S.timer=null; save(); closeSheet(); render(); renderTimer(); break;
     case "pzFim": if(a.pausa){ if(a.aqIni) a.aqIni.t+=Date.now()-a.pausa.ini; (a.pausas=a.pausas||[]).push({...a.pausa,fim:Date.now()}); a.pausa=null; save(); render(); renderTimer(); toast("Pausa de "+mmss(((a.pausas.at(-1).fim-a.pausas.at(-1).ini))/1000)+" descontada"); } break;
-    case "paradoSim": { const pp=a.perguntaParado, ini=pp.desde+150e3; a.perguntaParado=null; if(Date.now()>ini){ (a.pausas=a.pausas||[]).push({ini,fim:Date.now(),motivo:"Esqueceu de pausar",txt:""}); } a.naoPerg=pp.desde; save(); render(); renderTimer(); toast("Tempo parado descontado"); break; }
-    case "paradoNao": a.naoPerg=a.perguntaParado.desde; a.perguntaParado=null; save(); renderTimer(); break;
-    case "treinoIni": comecaTreino(a); save(); render(); toast("Treino começou ⏱"); break;
+    case "paradoSim": { const pp=a.perguntaParado, ini=paradoIni(a), fim=fimParado(a); a.perguntaParado=null; if(fim>ini){ (a.pausas=a.pausas||[]).push({ini,fim,motivo:"Esqueceu de pausar",txt:""}); } a.naoPerg=pp.desde; save(); render(); renderTimer(); toast("Tirado do tempo do treino"); break; }
+    case "paradoNao": a.naoPerg=a.perguntaParado.desde; a.perguntaParado=null; save(); render(); toast("Continua no tempo do treino"); break;
+    case "treinoIni": comecaTreino(a); save(); render(); toast("Agora o tempo do treino está contando ⏱"); break;
     case "timerProx": { const t=S.timer, px=t&&t.proxId; fechaTimer(); if(a&&px){ comecaTreino(a); const r=logEx(a,px); if(!r.ini) r.ini=Date.now(); a.serieIni=Date.now(); S.abertos[a.id+px]=true; save(); render(); toast("Começou: "+EXS[px].n+" ⏱"); } break; }
     case "exIni": { comecaTreino(a); const r=logEx(a,d.ex); r.ini=Date.now(); a.serieIni=Date.now(); S.timer=null; save(); render(); renderTimer(); toast("Exercício começou ⏱"); break; }
     case "medida": {
@@ -2745,6 +2814,8 @@ document.addEventListener("click",ev=>{
       if(isNaN(p)&&isNaN(c)) return toast("Coloque o peso ou a cintura");
       S.corpo.push({d:Date.now(),peso:isNaN(p)?null:p,cintura:isNaN(c)?null:c}); save(); toast("Medida salva"); render(); break; }
     case "sono": S.sono=(S.sono||[]).filter(x=>x.d!==hoje()); S.sono.push({d:hoje(),t:Date.now(),h:+d.v}); save(); toast(+d.v<6?"Anotado. Priorize dormir mais cedo hoje":"Anotado 💪"); render(); break;
+    case "vidToca": tocaVid(); break;
+    case "vidAba": { const c=window._vid; pintaVid(c.id,d.v==="meu"?"meu":+d.v,c.meu); if(d.v!=="meu") tocaVid(); break; }
     case "rmMidia": DB.del(d.k).then(()=>sheetLib(d.k.split(":")[0])); break;
     case "iglink": openSheet(`<div class="stack"><h2>Link do Instagram</h2><p class="muted small" style="margin:0">No Instagram: ⋯ → Copiar link. Cole aqui.</p><label class="field"><span class="lbl">Link do post</span><input id="igIn" inputmode="url" value="${esc(S.ig?.[d.ex]||"")}" placeholder="https://www.instagram.com/reel/..."></label><button class="btn btn-red" data-act="igSalvar" data-ex="${d.ex}">Salvar</button><button class="btn btn-ghost" data-act="fechar">Cancelar</button></div>`); break;
     case "igSalvar": { const v=$("#igIn").value.trim(); if(v && !/^https:\/\/(www\.)?instagram\.com\//.test(v)) return toast("Cole um link do instagram.com"); S.ig=S.ig||{}; if(v) S.ig[d.ex]=v; else delete S.ig[d.ex]; save(); toast("Link salvo"); sheetLib(d.ex); break; }
@@ -2801,7 +2872,8 @@ document.addEventListener("click",ev=>{
     case "relPer": sheetRelatorio(+d.v); break;
     case "relShare": if(navigator.share) navigator.share({title:"Relatório IRON 28 PRO",text:window._relTxt}).catch(()=>{}); else { navigator.clipboard?.writeText(window._relTxt); toast("Relatório copiado"); } break;
     case "relCopy": try{ navigator.clipboard.writeText(window._relTxt).then(()=>toast("Relatório copiado")); }catch(e){ toast("Não deu para copiar"); } break;
-    case "trocaMot": sheetAlternativas(d.base,d.t,d.v); break;
+    case "ocupDepois": deixaDepois(a,d.ex); break;
+    case "trocaMot": if(d.v==="ocupado"){ const o=exSess(a).find(x=>x.base===d.base); window._trCur=null; if(o) sheetOcupado(o.id); break; } sheetAlternativas(d.base,d.t,d.v); break;
     case "trocaSel": trocar(d.base,d.v,d.mot); break;
     case "trocaHoje": trocarHoje(d.base,d.v); break;
     case "zerarSim": S=blank(); PROTOCOLO=PROTO_BASE; save(); closeSheet(); toast("Dados apagados"); go("inicio"); break;
