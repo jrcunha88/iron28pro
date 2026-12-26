@@ -1,4 +1,4 @@
-const C="iron28-v42";
+const C="iron28-v43";
 const F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 // Baixa sempre do servidor (ignora o cache HTTP do navegador) ao instalar
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>c.put(u,r))))));self.skipWaiting();});
@@ -6,6 +6,7 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
+  if(url.origin!==location.origin && !/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return; // capas e vídeos de fora não ocupam a memória do app
   const pagina = e.request.mode==="navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   if(pagina){ // página: a versão mais nova quando a internet responde em até 2 s; sinal ruim ou offline usa a cópia salva
     const salva=()=>caches.match("index.html").then(r=>r||caches.match("./"));
