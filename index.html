@@ -759,7 +759,7 @@ function sheetRelatorio(dias){
     </div>
     <div class="card stack" style="gap:6px"><h3>Dias treinados</h3>${R.ses.length?R.ses.map(s=>`<div class="li small num" role="button" data-act="sessao" data-id="${s.id}" style="cursor:pointer"><span style="width:96px">${DIAS_SEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)}</span><b class="grow">Treino ${s.treino}${s.semana?` <span class="pill">🗓️ ajustada</span>`:""}${s.checkin?`<div class="small muted" style="font-weight:400">${s.checkin.tipo==="extra"?(s.checkin.alertas.length?"⚠️ "+esc(s.checkin.alertas.join(", "))+" · ":""):`⏱${s.checkin.tempo}′ · `}😴${s.checkin.sono??"?"}h · ${{baixa:"😫",ok:"😐",alta:"💪"}[s.checkin.energia]||""}${s.checkin.ajustes.length?" · "+esc(s.checkin.ajustes.join(", ")):""}</div>`:""}</b><span class="muted">${s.fim?durTxt(brutoMs(s)):""}</span></div>`).join(""):`<p class="muted small" style="margin:0">Nenhum treino no período.</p>`}</div>
     <div class="card stack" style="gap:8px"><h3>Séries por músculo</h3>${Object.entries(R.porMusc).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="small"><div class="row between"><span>${esc(m)}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/maxM*100}%"></i></div></div>`).join("")||`<p class="muted small" style="margin:0">—</p>`}</div>
-    <div class="card stack" style="gap:6px"><h3>Evolução de carga</h3>${evoL.length?evoL.map(e=>`<div class="li small num"><span class="grow ellip">${esc(EXS[e.id].n)}</span><span class="muted">${e.a.kg}×${e.a.reps}</span><b style="color:${e.up?"var(--green)":e.dn?"var(--red-hi)":"var(--fg)"}">→ ${e.b.kg}×${e.b.reps} ${e.up?"▲":e.dn?"▼":"="}</b></div>`).join(""):`<p class="muted small" style="margin:0">Aparece depois dos treinos.</p>`}</div>
+    <div class="card stack" style="gap:6px"><h3>Evolução de carga</h3>${evoL.length?evoL.map(e=>`<div class="li small num"><span class="grow ellip">${esc(EXS[e.id].n)}</span><span class="muted">${e.a.reps} × ${kgFmt(e.a.kg)}</span><b style="color:${e.up?"var(--green)":e.dn?"var(--red-hi)":"var(--fg)"}">→ ${e.b.reps} × ${kgFmt(e.b.kg)} ${e.up?"▲":e.dn?"▼":"="}</b></div>`).join(""):`<p class="muted small" style="margin:0">Aparece depois dos treinos.</p>`}</div>
     <div class="card stack" style="gap:6px"><h3>⏱ Tempo por exercício</h3>
       <div class="small muted">Tempo líquido médio do treino: <b style="color:var(--fg)">${liqMed?durTxt(liqMed*1000):"—"}</b>${pzN?` · ⏸ ${pzN} pausas (${Math.round(pzT/60)} min${Object.keys(motivos).length?": "+Object.entries(motivos).map(([m,n])=>esc(m)+" "+n).join(", "):""})`:""}</div>
       ${exL.length?exL.map((x,i)=>`<div class="small num" style="border-top:1px solid var(--line);padding-top:6px">${i===0?"🚦 ":""}<b>${esc(EXS[x.id].n)}</b> · ${mmss(x.tot)}<br><span class="muted">descanso ${x.desc!=null?mmss(x.desc):"—"}${x.plan?" (plano "+mmss(x.plan)+")":""}${x.desc!=null&&x.plan&&x.desc>x.plan*1.25?' <b style="color:#f59e0b">acima</b>':""}${x.desc!=null&&x.plan&&x.desc<x.plan*0.75?' <b style="color:var(--red-hi)">curto</b>':""}${x.troca!=null?" · troca "+mmss(x.troca):""}${x.spr?" · "+x.spr.toFixed(1)+" s/rep"+(x.spr<2?' <b style="color:var(--red-hi)">⚡ rápido: desça mais devagar ou suba a carga</b>':""):""}</span></div>`).join(""):`<p class="muted small" style="margin:0">Aparece depois dos treinos.</p>`}</div>
@@ -1119,7 +1119,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "4.7";
+const APP_VERSAO = "4.8";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1349,7 +1349,7 @@ function proxAq(a,e){
   const n=aqGuiado(a,e), l=(a.aq||{})[e.id]||[]; let k=0; for(let j=0;j<n;j++) if(l[j]) k=j+1;
   return k<n?k:-1;
 }
-const aqCarga=(a,e,k)=>{ const P=planoAquec(a,e,exSess(a).indexOf(e)), x=P&&P.L&&P.L[k]; return x?`${x.kg!=null?x.kg+P.un:"peso leve"}, ${x.r} repetições`:""; };
+const aqCarga=(a,e,k)=>{ const P=planoAquec(a,e,exSess(a).indexOf(e)), x=P&&P.L&&P.L[k]; return x?`${x.r} repetições com ${x.kg!=null?x.kg+P.un:"peso leve"}`:""; };
 function comecaAquec(a,id,k){
   comecaTreino(a); if(S.timer) fechaTimer("fechar");
   const r=logEx(a,id), n=Date.now(); if(!r.ini) r.ini=n;
@@ -1412,7 +1412,7 @@ function painelEx(a){
   const e=focoEx(a), R=relogio(a); if(!e||R.k==="aqg") return "";
   const exs=exSess(a), i=exs.indexOf(e), lib=EXS[e.id], r=a.log[e.id]||{sets:[]}, k=proxK(a,e), st=r.sets[k]||{}, prev=anterior(e.id,a.id), p=prev&&prev.sets[k], sg=sugestao(e,k,prev,r.sets), papel=papelDupla(exs,e), op=e.par&&exs.find(x=>x.par===e.par&&x!==e), par=op?EXS[op.id].n:null, un=lib.u==="seg"?" segundos":" repetições";
   const at=`data-ex="${e.id}" data-k="${k}"`, u=grupoRod(e.id)&&ultimoDoGrupo(e.id), t=S.timer;
-  return `${R.k==="aqs"||proxAq(a,e)>=0?`<div class="small muted">Carga da série 1, depois do aquecimento:</div>`:""}${lib.u==="seg"?"":`<div class="ctls">${semCargaEx(lib)?"":ctl(rotKg(lib),"kg",lib.inc||1,`data-f="kg" ${at}`,st.kg,sg&&sg.kg!=null?sg.kg:p?p.kg:"?")}${ctl("Repetições","reps",1,`data-f="reps" ${at}`,st.reps,sg?sg.reps:e.max)}</div>`}
+  return `${R.k==="aqs"||proxAq(a,e)>=0?`<div class="small muted">Carga da série 1, depois do aquecimento:</div>`:""}${lib.u==="seg"?"":`<div class="ctls">${ctl("Repetições","reps",1,`data-f="reps" ${at}`,st.reps,sg?sg.reps:e.max)}${semCargaEx(lib)?"":ctl(rotKg(lib),"kg",lib.inc||1,`data-f="kg" ${at}`,st.kg,sg&&sg.kg!=null?sg.kg:p?p.kg:"?")}</div>`}
     <div class="small num" style="color:var(--steel-hi)">Meta: ${e.min} a ${e.max}${un}${lib.lado?" cada lado":""} · descanso ${descDe(e)?mmss(descDe(e)):"só depois do 2º da dupla"}${sg&&sg.txt?` · <span style="color:${sg.up?"var(--green)":sg.down?"var(--red-hi)":"inherit"}">${sg.txt}</span>`:""}</div>
     ${!prev&&!semCargaEx(lib)?`<div class="small" style="color:#F5A524">1º treino deste exercício: escolha uma carga que dê as repetições com boa execução.</div>`:""}
     ${k===0&&!st.feito&&semSerie(a,e)&&R.k!=="exec"?blocoAquec(a,e,i):""}
@@ -1454,7 +1454,7 @@ function comecaSerie(a){
 function sheetSerie(id,k){
   const a=ativa(), lib=EXS[id], z=a.log[id].sets[k], e=exSess(a).find(x=>x.id===id);
   openSheet(`<div class="stack"><div class="row between"><h2>${esc(lib.n)}, série ${k+1}</h2><button class="pill" data-act="fechar">Fechar</button></div>
-    <div class="ctls">${semCargaEx(lib)?"":ctl(rotKg(lib),"kg",lib.inc||1,'id="srKg"',z.kg,"0")}${ctl(lib.u==="seg"?"Segundos":"Repetições","reps",1,'id="srReps"',z.reps,"0")}</div>
+    <div class="ctls">${ctl(lib.u==="seg"?"Segundos":"Repetições","reps",1,'id="srReps"',z.reps,"0")}${semCargaEx(lib)?"":ctl(rotKg(lib),"kg",lib.inc||1,'id="srKg"',z.kg,"0")}</div>
     ${e&&e.sobrar!=="—"?`<div><b>Quantas ainda aguentaria?</b><div class="xchips">${SOBS.map(([v,l])=>`<button class="${z.sob===v?"on":""}" style="flex:1;min-height:44px;font-size:18px" data-act="ckSob" data-ex="${id}" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div></div>`:""}
     <button class="btn btn-red" data-act="srOk" data-ex="${id}" data-k="${k}">Salvar</button><button class="btn btn-ghost" data-act="srDesf" data-ex="${id}" data-k="${k}">Desmarcar esta série</button></div>`);
 }
@@ -1546,7 +1546,7 @@ function blocoAquec(a,e,i){
   const feitos=(a.aq||{})[e.id]||[], q=aqAgora(a,e), pq=proxAq(a,e), livre=aqGuiado(a,e)?-1:P.L.findIndex((x,k)=>!feitos[k]);
   const link=(act,k,txt)=>`<button style="align-self:flex-start;min-height:44px;color:var(--steel-hi);font-size:15px;text-decoration:underline;text-underline-offset:3px" data-act="${act}" data-ex="${e.id}" data-k="${k}">${txt}</button>`;
   return `<div class="aq"><div class="row between"><b>🔥 Aquecimento ${P.opc?"(opcional, só 1)":""}</b><span class="small muted">não conta no histórico</span></div>
-    ${P.L.map((x,k)=>`<div class="aq-r ${feitos[k]?"ok":(q?q.k:pq)===k?"on":""}"><span class="grow num">Aquecimento ${k+1}: ${x.kg!=null?`<b>${x.kg}${P.un}</b>`:`<b>peso leve</b> (${x.lev} do que vai usar)`} × ${x.r}</span><button class="chk ${feitos[k]?"on":""}" aria-label="Aquecimento ${k+1}" data-act="aqOk" data-ex="${e.id}" data-k="${k}">${I.check}</button></div>`).join("")}
+    ${P.L.map((x,k)=>`<div class="aq-r ${feitos[k]?"ok":(q?q.k:pq)===k?"on":""}"><span class="grow num">Aquecimento ${k+1}: ${x.r} × ${x.kg!=null?`<b>${x.kg}${P.un}</b>`:`<b>peso leve</b> (${x.lev} do que vai usar)`}</span><button class="chk ${feitos[k]?"on":""}" aria-label="Aquecimento ${k+1}" data-act="aqOk" data-ex="${e.id}" data-k="${k}">${I.check}</button></div>`).join("")}
     <div class="small">➡️ Ordem: ${P.L.map((x,k)=>`Aquec. ${k+1} → descanso 1:00`).join(" → ")} → <b>Série 1</b>${P.alvo?` com <b>${P.alvo}${P.un}</b>`:""}. <span class="muted">A Série 1 é a primeira que conta no histórico.</span></div>
     ${P.alvo?"":`<div class="small muted">Digite a carga da série 1 acima e eu calculo o aquecimento.</div>`}
     ${a.pausa?"":q||pq>=0?link("aqPula",0,"Pular aquecimento"):livre>=0?link("aqIni",livre,"Fazer aquecimento"+(P.L.length>1?" "+(livre+1):"")):""}
@@ -2822,7 +2822,7 @@ document.addEventListener("click",ev=>{
     case "criador": { const v=($("#criIn").value||"").trim().replace(/^@/,""); S.criador=v||"pedrolotz"; save(); toast("Criador salvo"); break; }
     case "sessao": sheetSessao(d.id); break;
     case "editSess": { const s=S.sessoes.find(z=>z.id===d.id); if(!s) break;
-      const linhas = exHist(s).filter(e=>s.log[e.id]?.sets?.some(z=>z.feito)).map(e=>`<div class="stack" style="gap:6px"><b>${esc(EXS[e.id].n)}</b>${s.log[e.id].sets.map((z,k)=>z.feito?`<div class="row"><span class="num" style="width:22px;font-family:var(--f-display);font-weight:800;color:var(--steel)">${k+1}</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="decimal" data-ed="${s.id}|${e.id}|${k}|kg" value="${z.kg}" aria-label="Carga"><span class="muted">×</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="numeric" data-ed="${s.id}|${e.id}|${k}|reps" value="${z.reps}" aria-label="Repetições"><button class="chk" data-act="delSerie" data-k="${s.id}|${e.id}|${k}" aria-label="Apagar série">🗑</button></div>`:"").join("")}</div>`).join("");
+      const linhas = exHist(s).filter(e=>s.log[e.id]?.sets?.some(z=>z.feito)).map(e=>`<div class="stack" style="gap:6px"><b>${esc(EXS[e.id].n)}</b>${s.log[e.id].sets.map((z,k)=>z.feito?`<div class="row"><span class="num" style="width:22px;font-family:var(--f-display);font-weight:800;color:var(--steel)">${k+1}</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="numeric" data-ed="${s.id}|${e.id}|${k}|reps" value="${z.reps}" aria-label="Repetições"><span class="muted">×</span><input class="grow" style="height:44px;border-radius:10px;border:1px solid var(--line);background:#0c0c0d;text-align:center;font-size:17px;min-width:0" inputmode="decimal" data-ed="${s.id}|${e.id}|${k}|kg" value="${z.kg}" aria-label="Carga"><button class="chk" data-act="delSerie" data-k="${s.id}|${e.id}|${k}" aria-label="Apagar série">🗑</button></div>`:"").join("")}</div>`).join("");
       openSheet(`<div class="stack"><div class="row between"><h2>Corrigir treino ${s.treino}</h2><button class="pill" data-act="fechar">Fechar</button></div><div class="small muted">${DSEM[new Date(s.inicio).getDay()]} ${dataBR(s.inicio)} · as mudanças salvam sozinhas</div><button class="btn btn-ghost" data-act="sessao" data-id="${s.id}">📊 Ver análise deste treino</button>${linhas||'<p class="muted">Nenhuma série registrada.</p>'}</div>`); break; }
     case "delSerie": { const [sid,ex,k]=d.k.split("|"); const s=S.sessoes.find(z=>z.id===sid); if(s){ s.log[ex].sets[+k].feito=false; save(); toast("Série apagada"); closeSheet(); render(); } break; }
     case "verTreino": { const t=d.t, T=PROTOCOLO.treinos[t], exs=exOf(t), a=ativa(), nx=proximo();
