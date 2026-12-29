@@ -239,6 +239,9 @@ h2{font-size:20px}h3{font-size:18px}
 .btn-green{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
 .btn-ghost{font-size:16px;font-weight:600}
 .badge{border-radius:4px;font-style:normal}
+/* v4.9: quadros grandes com contorno mostarda; botões, números e quadradinhos de dentro continuam discretos */
+.card,.card.li{border:1.5px solid var(--most)}
+.card.stat{border:1px solid var(--line)}
 .sheet{border-radius:12px 12px 0 0}
 .sets th{text-transform:none;letter-spacing:0;font-size:13px}
 .seg button,.filter button,.xchips button{border-radius:4px}
@@ -286,7 +289,7 @@ nav.tabs button{font-size:12px;letter-spacing:0}
 .lane.ok b,.lane.ok .hj{color:var(--green)}
 .lane .an,.lane.no{color:var(--muted)}
 .lane .hj{font-weight:600}
-.perg{border:1px solid var(--line);padding:10px 12px}
+.perg{border:1.5px solid var(--most);padding:10px 12px}
 .perg .xchips{margin-top:8px}.perg .xchips button{min-height:44px}
 .dock{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 .dock .btn{max-width:528px;margin:0 auto;min-height:62px;justify-content:space-between;padding:0 22px}
@@ -1297,10 +1300,10 @@ function vInicio(){
       <div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap">${PROTOCOLO.sequencia.map(t=>`<button class="badge ${t===nx?"red":""}" data-act="verTreino" data-t="${t}" aria-label="Ver treino ${t}">${t}</button>`).join('<span class="muted">→</span>')}<span class="muted">→ A…</span></div>
       <div class="small muted" style="margin-top:8px">${PROTOCOLO.sequencia.map(t=>`<b style="color:${t===nx?"var(--red-hi)":"var(--steel-hi)"}">${t}</b> ${musculos(t).toLowerCase()}`).join(" · ")}</div>
       <div class="small muted" style="margin-top:6px">Toque numa letra para ver os exercícios.</div>
-      <div class="small" style="margin-top:6px">Hoje é o <b style="color:var(--red-hi)">${nx}</b>. Depois vem o <b>${PROTOCOLO.sequencia[(PROTOCOLO.sequencia.indexOf(nx)+1)%4]}</b>.</div>
+      <div class="small" style="margin-top:6px">${a?"Hoje é o":S.sessoes.some(s=>s.status==="feito"&&new Date(s.inicio).toDateString()===hoje())?"Você já treinou hoje. O próximo é o":"O próximo é o"} <b style="color:var(--red-hi)">${nx}</b>. Depois vem o <b>${PROTOCOLO.sequencia[(PROTOCOLO.sequencia.indexOf(nx)+1)%4]}</b>.</div>
       
     </div>
-    ${!a&&PROTOCOLO.treinos.E&&!PROTOCOLO.sequencia.includes("E")?(()=>{const an=analiseExtra(); return `<button class="card li" style="border-top:1px solid var(--line)" data-act="iniciar" data-t="E"><div class="badge">E</div><div class="grow"><b>Treino extra (opcional) · ${exOf("E").reduce((n,e)=>n+e.series,0)} séries</b><div class="small muted">${an.al.length?"⚠️ "+esc(an.al[0])+" · toque para ver as opções":"✅ Tudo certo hoje · não muda a sequência"}</div></div></button>`;})():""}
+    ${!a&&PROTOCOLO.treinos.E&&!PROTOCOLO.sequencia.includes("E")?(()=>{const an=analiseExtra(); return `<button class="card li" data-act="iniciar" data-t="E"><div class="badge">E</div><div class="grow"><b>Treino extra (opcional) · ${exOf("E").reduce((n,e)=>n+e.series,0)} séries</b><div class="small muted">${an.al.length?"⚠️ "+esc(an.al[0])+" · toque para ver as opções":"✅ Tudo certo hoje · não muda a sequência"}</div></div></button>`;})():""}
     ${cardSemana()}
     ${cardCardio()}
     <div class="card stack" style="gap:10px">
@@ -1428,7 +1431,7 @@ function painelEx(a){
 }
 function listaTreino(a){
   const f=focoEx(a), exs=exSess(a);
-  return `<div class="card" style="border:1.5px dashed var(--most)"><h3>Lista do treino</h3><div class="small muted">Siga esta ordem: primeiro os grandes, depois os isolados e o abdômen. Aparelho ocupado? Toque em outro e volte depois.</div><div class="list" style="margin-top:6px">${exs.map((e,i)=>{ const r=a.log[e.id]||{sets:[]}, ok=exConcluido(a,e), n=(r.sets||[]).filter(z=>z&&z.feito).length, cur=f&&f.id===e.id, pp=papelDupla(exs,e);
+  return `<div class="card"><h3>Lista do treino</h3><div class="small muted">Siga esta ordem: primeiro os grandes, depois os isolados e o abdômen. Aparelho ocupado? Toque em outro e volte depois.</div><div class="list" style="margin-top:6px">${exs.map((e,i)=>{ const r=a.log[e.id]||{sets:[]}, ok=exConcluido(a,e), n=(r.sets||[]).filter(z=>z&&z.feito).length, cur=f&&f.id===e.id, pp=papelDupla(exs,e);
     return `<button class="li" data-act="${ok?"ckVer":"ckFoco"}" data-ex="${e.id}"><div class="badge ${ok&&!r.pulou?"green":cur?"red":""}">${ok&&!r.pulou?"✓":i+1}</div><div class="grow"><b>${esc(EXS[e.id].n)}</b>${pp?` <span class="dupla ${pp}">Dupla ${pp==="A"?"1/2":"2/2"}</span>`:""}<div class="small muted num">${r.pulou?"Pulado: "+esc(r.pulou):`${n} de ${e.series} séries`}${r.ocupado&&!ok?" · estava ocupado":""}</div></div>${cur?'<span class="small" style="color:var(--red-hi);font-weight:600">Agora</span>':""}</button>`; }).join("")}</div></div>`;
 }
 function dockTreino(a){
