@@ -103,7 +103,7 @@ h3{font-size:18px;font-weight:600}
 .ex-h .nm{font-weight:700;font-size:17px;line-height:1.2}
 .ex-h .rx{font-size:14px;color:var(--steel);margin-top:2px}
 .ex-b{padding:0 14px 14px}
-.media{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--surface2);border:1px dashed #3a3a40;width:100%;text-align:left;margin-bottom:12px}
+.media{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--surface2);border:1.5px dashed var(--most);width:100%;text-align:left;margin-bottom:12px}
 .media .thumb{flex:none;width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#2a2a2e,#151517);display:grid;place-items:center}
 .sets{width:100%;border-collapse:collapse}
 .sets th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:0 4px 6px}
@@ -221,7 +221,7 @@ body.flash::after{content:"";position:fixed;inset:0;background:var(--green);opac
 
 /* ===== COCKPIT: painel de instrumentos ===== */
 :root{
-  --bg:#08090A; --surface:#0E1012; --surface2:#15171A; --line:#2C2E33;
+  --most:#D4A017; --bg:#08090A; --surface:#0E1012; --surface2:#15171A; --line:#2C2E33;
   --steel:#9DA1A8; --steel-hi:#C9CCD2; --muted:#9DA1A8;
   --red:#E3121B; --red-hi:#FF3A41; --red-dim:#33090C; --green:#2EDB74; --green-dim:#0C2A19;
   --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
@@ -273,7 +273,7 @@ nav.tabs button{font-size:12px;letter-spacing:0}
 .rel{--gc:#fff}.rel.desc{--gc:#FF2A32}.rel.extra,.rel.fim{--gc:#2EDB74}.rel.pausa,.rel.aqg,.rel.aqs{--gc:#F5A524}.rel.pronto{--gc:#9DA1A8}
 .rel .gs.on{fill:var(--gc)}.rel .rot{color:var(--gc)}.rel.exec .rot,.rel.desc .rot{color:#fff}
 .ctls{display:flex;gap:10px}
-.ctl{flex:1;min-width:0;border:1px solid var(--line);padding:10px}
+.ctl{flex:1;min-width:0;border:1.5px solid var(--most);padding:10px}
 .ctl>span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
 .ctl>div{display:flex;align-items:center;gap:4px}
 .ctl button{flex:none;width:48px;height:52px;border:1px solid #3A3D43;background:var(--surface2);border-radius:4px;display:grid;place-items:center}
@@ -1119,7 +1119,7 @@ function trocarHoje(base,novo){
 }
 
 /* ============================ ESTADO ============================ */
-const APP_VERSAO = "4.8";
+const APP_VERSAO = "4.9";
 const KEY = "iron28pro.v1"; /* nunca mudar: as atualizações leem a mesma chave e não apagam o histórico */
 const blank = () => ({ig:{},criador:"pedrolotz",sono:[],sessoes:[],ativa:null,corpo:[],inicioCiclo:null,primeiro:PROTOCOLO.primeiro,timer:null,abertos:{}});
 let S = blank();
@@ -1341,7 +1341,9 @@ const proxK=(a,e)=>{ const st=a.log[e.id]?.sets||[]; for(let k=0;k<e.series;k++)
 /* v4.5: aquecimento com peso guiado pelo botão grande.
    aqAgora = aquecimento em andamento; proxAq = o próximo que o botão grande oferece (-1: já pode ir para a série).
    Os opcionais, os pulados e o 2º da dupla (que vai direto, sem parar) ficam só no quadro do exercício. */
-const aqGuiado=(a,e)=>{ const exs=exSess(a), P=planoAquec(a,e,exs.indexOf(e)); return P&&P.L&&!P.opc&&!(a.aqPula||{})[e.id]&&papelDupla(exs,e)!=="B"?P.L.length:0; };
+/* v4.9: só entra sozinho antes da 1ª série do dia. Depois disso (feito ou pulado), aquecimento só se ele tocar em "Fazer aquecimento". */
+const aqDoDia=(a,e)=>contaSeries(a)===0&&!Object.values(a.aqPula||{}).some(Boolean)&&!Object.entries(a.aq||{}).some(([id,l])=>id!==e.id&&(l||[]).some(Boolean));
+const aqGuiado=(a,e)=>{ if(!aqDoDia(a,e)) return 0; const exs=exSess(a), P=planoAquec(a,e,exs.indexOf(e)); return P&&P.L&&!P.opc&&papelDupla(exs,e)!=="B"?P.L.length:0; };
 const semSerie=(a,e)=>!(a.log[e.id]?.sets||[]).some(z=>z&&z.feito);
 const aqAgora=(a,e)=>a.aqIni&&e&&a.aqIni.id===e.id&&semSerie(a,e)?a.aqIni:null;
 function proxAq(a,e){
@@ -1426,7 +1428,7 @@ function painelEx(a){
 }
 function listaTreino(a){
   const f=focoEx(a), exs=exSess(a);
-  return `<div class="card"><h3>Lista do treino</h3><div class="small muted">Siga esta ordem: primeiro os grandes, depois os isolados e o abdômen. Aparelho ocupado? Toque em outro e volte depois.</div><div class="list" style="margin-top:6px">${exs.map((e,i)=>{ const r=a.log[e.id]||{sets:[]}, ok=exConcluido(a,e), n=(r.sets||[]).filter(z=>z&&z.feito).length, cur=f&&f.id===e.id, pp=papelDupla(exs,e);
+  return `<div class="card" style="border:1.5px dashed var(--most)"><h3>Lista do treino</h3><div class="small muted">Siga esta ordem: primeiro os grandes, depois os isolados e o abdômen. Aparelho ocupado? Toque em outro e volte depois.</div><div class="list" style="margin-top:6px">${exs.map((e,i)=>{ const r=a.log[e.id]||{sets:[]}, ok=exConcluido(a,e), n=(r.sets||[]).filter(z=>z&&z.feito).length, cur=f&&f.id===e.id, pp=papelDupla(exs,e);
     return `<button class="li" data-act="${ok?"ckVer":"ckFoco"}" data-ex="${e.id}"><div class="badge ${ok&&!r.pulou?"green":cur?"red":""}">${ok&&!r.pulou?"✓":i+1}</div><div class="grow"><b>${esc(EXS[e.id].n)}</b>${pp?` <span class="dupla ${pp}">Dupla ${pp==="A"?"1/2":"2/2"}</span>`:""}<div class="small muted num">${r.pulou?"Pulado: "+esc(r.pulou):`${n} de ${e.series} séries`}${r.ocupado&&!ok?" · estava ocupado":""}</div></div>${cur?'<span class="small" style="color:var(--red-hi);font-weight:600">Agora</span>':""}</button>`; }).join("")}</div></div>`;
 }
 function dockTreino(a){
@@ -1513,7 +1515,7 @@ function vTreino(){
   <div class="stack">
     <div>${R.k==="aqg"?`<div class="small muted">Antes de começar</div><h1 style="font-size:22px">Aqueça 5 minutos</h1>`:e?`<div class="small muted">Exercício ${i+1} de ${exs.length}</div><h1 style="font-size:22px;line-height:1.2">${esc(EXS[e.id].n)}${pp?` <span class="dupla ${pp}">Dupla ${pp==="A"?"1/2":"2/2"}</span>`:""}</h1>`:`<h1 style="font-size:22px">Você terminou todos os exercícios</h1>`}</div>
     ${painelRel(a)}
-    ${R.k==="aqg"?`<div class="small" style="color:var(--steel-hi)">Bike ou esteira leve, mais giros de quadril e ombros. O tempo do treino só começa quando você tocar em <b>Terminei a bike</b>.<br><br>Alongamento parado e demorado fica para <b>depois</b> do treino.<br><br>As séries de aquecimento com carga aparecem no exercício, já calculadas, e não contam no histórico.</div>`:painelEx(a)}
+    ${R.k==="aqg"?`<div class="small" style="color:var(--steel-hi)">Bike ou esteira leve, mais giros de quadril e ombros. O tempo do treino só começa quando você tocar em <b>Terminei a bike</b>.<br><br>Alongamento parado e demorado fica para <b>depois</b> do treino.<br><br>O aquecimento com peso aparece só no primeiro exercício, já calculado, e não conta no histórico. Nos outros, só se você tocar em <b>Fazer aquecimento</b>.</div>`:painelEx(a)}
     ${listaTreino(a)}
   </div>`;
 }
@@ -1527,7 +1529,7 @@ function passoCarga(lib){ return lib.lk?1:lib.maq?5:lib.u==="kg/halter"?1:(lib.i
 function unTxt(lib){ return lib.u==="kg/halter"?" kg/halter":" kg"+(lib.lk?" de cada lado":""); }
 function planoAquec(a,e,i){
   const lib=EXS[e.id]; if(!lib) return null;
-  const exs=exSess(a), antes=exs.slice(0,i), primeiroDoMusc=!antes.some(x=>EXS[x.id]&&EXS[x.id].m===lib.m);
+  const exs=exSess(a), antes=exs.filter(x=>x!==e&&!semSerie(a,x)), primeiroDoMusc=!antes.some(x=>EXS[x.id]&&EXS[x.id].m===lib.m);
   if(semCargaEx(lib)) return {nada: antes.length?"Sem aquecimento: o corpo já está aquecido dos exercícios anteriores.":"Aqueça com 5 min de bike ou esteira leve antes."};
   const grande=e.sobrar==="1–2"||(e.desc||0)>=120;
   const prev=anterior(e.id,a.id), r=a.log[e.id]||{sets:[]}, sg=sugestao(e,0,prev,r.sets);
@@ -1542,14 +1544,15 @@ function planoAquec(a,e,i){
 }
 function blocoAquec(a,e,i){
   const P=planoAquec(a,e,i); if(!P) return "";
-  if(P.nada) return `<div class="aq"><div class="small">🔥 ${esc(P.nada)}</div></div>`;
+  if(P.nada) return contaSeries(a)?"":`<div class="aq"><div class="small">🔥 ${esc(P.nada)}</div></div>`;
   const feitos=(a.aq||{})[e.id]||[], q=aqAgora(a,e), pq=proxAq(a,e), livre=aqGuiado(a,e)?-1:P.L.findIndex((x,k)=>!feitos[k]);
   const link=(act,k,txt)=>`<button style="align-self:flex-start;min-height:44px;color:var(--steel-hi);font-size:15px;text-decoration:underline;text-underline-offset:3px" data-act="${act}" data-ex="${e.id}" data-k="${k}">${txt}</button>`;
+  if(!q&&pq<0) return a.pausa||livre<0?"":link("aqIni",livre,`Fazer aquecimento${feitos.some(Boolean)?" "+(livre+1):""} (só se quiser)`);   // fechado: não se mistura com a série
   return `<div class="aq"><div class="row between"><b>🔥 Aquecimento ${P.opc?"(opcional, só 1)":""}</b><span class="small muted">não conta no histórico</span></div>
     ${P.L.map((x,k)=>`<div class="aq-r ${feitos[k]?"ok":(q?q.k:pq)===k?"on":""}"><span class="grow num">Aquecimento ${k+1}: ${x.r} × ${x.kg!=null?`<b>${x.kg}${P.un}</b>`:`<b>peso leve</b> (${x.lev} do que vai usar)`}</span><button class="chk ${feitos[k]?"on":""}" aria-label="Aquecimento ${k+1}" data-act="aqOk" data-ex="${e.id}" data-k="${k}">${I.check}</button></div>`).join("")}
     <div class="small">➡️ Ordem: ${P.L.map((x,k)=>`Aquec. ${k+1} → descanso 1:00`).join(" → ")} → <b>Série 1</b>${P.alvo?` com <b>${P.alvo}${P.un}</b>`:""}. <span class="muted">A Série 1 é a primeira que conta no histórico.</span></div>
     ${P.alvo?"":`<div class="small muted">Digite a carga da série 1 acima e eu calculo o aquecimento.</div>`}
-    ${a.pausa?"":q||pq>=0?link("aqPula",0,"Pular aquecimento"):livre>=0?link("aqIni",livre,"Fazer aquecimento"+(P.L.length>1?" "+(livre+1):"")):""}
+    ${a.pausa?"":link("aqPula",0,"Pular aquecimento")}
   </div>`;
 }
 function metaTag(st){ const g=st.sug; const kgOk=(st.kg||0)>=(g.kg||0), rOk=st.reps>=g.reps;
@@ -2767,7 +2770,7 @@ document.addEventListener("click",ev=>{
     case "crSair": clearInterval(window._crI); window._cr=null; closeSheet(); break;
     case "crPara": { const c=window._cr; clearInterval(window._crI); window._cr=null; closeSheet(); if(!c||!c.ini) break; const sec=Math.round((Date.now()-c.ini)/1000); if(sec<1) break; marcaSerie(c.id,c.k,{reps:sec,ti:c.ini}); toast(sec+" s salvos"); break; }
     case "aqOk": { comecaTreino(a); a.aqIni=null; a.aq=a.aq||{}; const l=a.aq[d.ex]=a.aq[d.ex]||[]; const k=+d.k; l[k]=l[k]?false:Date.now();
-      if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||k>=P.L.length-1; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1":"Agora: Aquecimento "+(k+2)}); }
+      if(l[k]){ const e=exSess(a).find(x=>x.id===d.ex), P=planoAquec(a,e,exSess(a).indexOf(e)); const ult=!P||!P.L||proxAq(a,e)<0; logEx(a,d.ex).ini=logEx(a,d.ex).ini||l[k]; startTimer(60,"Aquecimento "+(k+1),d.ex,null,{tipo:"aq",msg:ult?"Agora: Série 1":"Agora: Aquecimento "+(k+2)}); }
       save(); render(); break; }
     case "sob": logEx(a,d.ex).sets[+d.k].sob=d.v; save(); render(); toast("Anotado"); break;
     case "pular": confirmar("Pular exercício?","Por quê?",`<button class="btn btn-green" data-act="pularMotivo" data-ex="${d.ex}" data-v="Aparelho ocupado">⏳ Aparelho ocupado <span class="small">· volta no fim do treino</span></button>`+["Dor ou desconforto","Sem tempo","Outro"].map(m=>`<button class="btn btn-ghost" data-act="pularMotivo" data-ex="${d.ex}" data-v="${m}">${m} <span class="small muted">· não faz hoje</span></button>`).join("")); break;
